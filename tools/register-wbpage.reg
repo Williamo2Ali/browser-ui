@@ -1,0 +1,43 @@
+Windows Registry Editor Version 5.00
+
+; ============================================================
+; Browser UI - register the .wbpage file type (current user only)
+; BEFORE importing: replace every path below with the real location
+; of BrowserUI.exe (and Assets\browser.ico next to it).
+; Backslashes must be doubled in .reg files.
+; No administrator rights needed (HKEY_CURRENT_USER).
+; The app also does this automatically at startup (FileAssociation.cs).
+; ============================================================
+
+[HKEY_CURRENT_USER\Software\Classes\.wbpage]
+@="BrowserUI.WebPage"
+"Content Type"="application/x-browserui-webpage"
+
+[HKEY_CURRENT_USER\Software\Classes\.wbpage\OpenWithProgids]
+"BrowserUI.WebPage"=hex(0):
+
+[HKEY_CURRENT_USER\Software\Classes\BrowserUI.WebPage]
+@="Browser UI Web Page"
+"FriendlyTypeName"="Browser UI Web Page"
+
+[HKEY_CURRENT_USER\Software\Classes\BrowserUI.WebPage\DefaultIcon]
+@="E:\\workspace-Browser\\Browser UI\\bin\\x64\\Debug\\net8.0-windows10.0.19041.0\\win-x64\\Assets\\browser.ico"
+
+[HKEY_CURRENT_USER\Software\Classes\BrowserUI.WebPage\shell]
+@="open"
+
+[HKEY_CURRENT_USER\Software\Classes\BrowserUI.WebPage\shell\open]
+@="Open"
+"Icon"="E:\\workspace-Browser\\Browser UI\\bin\\x64\\Debug\\net8.0-windows10.0.19041.0\\win-x64\\Assets\\browser.ico"
+
+[HKEY_CURRENT_USER\Software\Classes\BrowserUI.WebPage\shell\open\command]
+@="\"E:\\workspace-Browser\\Browser UI\\bin\\x64\\Debug\\net8.0-windows10.0.19041.0\\win-x64\\BrowserUI.exe\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\Applications\BrowserUI.exe]
+"FriendlyAppName"="Browser UI"
+
+[HKEY_CURRENT_USER\Software\Classes\Applications\BrowserUI.exe\shell\open\command]
+@="\"E:\\workspace-Browser\\Browser UI\\bin\\x64\\Debug\\net8.0-windows10.0.19041.0\\win-x64\\BrowserUI.exe\" \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\Applications\BrowserUI.exe\SupportedTypes]
+".wbpage"=""

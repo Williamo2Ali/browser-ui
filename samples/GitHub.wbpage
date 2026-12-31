@@ -1,0 +1,9 @@
+{
+  "format": "BrowserUI.WebPage",
+  "version": 1,
+  "name": "GitHub",
+  "url": "https://github.com",
+  "service": "github",
+  "accountEmail": "you@example.com",
+  "accountName": "My account"
+}

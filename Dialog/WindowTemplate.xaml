@@ -1,0 +1,154 @@
+<!--
+  WindowTemplate — قالب نافذة عامّ الشكل (هيدر علوي / جسم / فوتر سفلي)
+  ============================================================
+  Companion shell template sitting next to DialogWindow in this folder.
+  Unlike DialogWindow it has NO built-in OK/Cancel/Action buttons and no
+  result logic: the host supplies BodyContent and FooterContent (its own
+  buttons, if any) in the slots below. The only built-in actions are the
+  header caption buttons (Tray / Minimize / Close).
+
+  Theming: every brush/font/style comes from the host app's theme
+  resources (Mail* keys from winui3-theme/Theme.xaml merged into
+  App.xaml: MailBackgroundBrush, MailTitleBarBrush, MailBorderBrush,
+  MailSidebarBrush, MailTitleBarForegroundBrush, MailTitleBarCloseHoverBrush,
+  MailFontDisplay). RootGrid.RequestedTheme defaults to Default, i.e. it
+  inherits Application.Current.RequestedTheme, so the window follows the
+  application's light/dark theme live when the application theme changes.
+
+  Tray: reuses the NotifyIconHelper class defined in DialogWindow.cs
+  (same namespace/assembly). When copying this template standalone into
+  another project, include that helper (or an equivalent Win32 tray
+  helper) with it.
+-->
+<Window
+    x:Class="YourNamespace.Controls.WindowTemplate"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid x:Name="RootGrid"
+          Background="{ThemeResource MailBackgroundBrush}"
+          RequestedTheme="{x:Bind RequestedTheme, Mode=OneWay}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ==================== 1. HEADER ==================== -->
+        <Border x:Name="HeaderBorder"
+                Grid.Row="0"
+                Background="{ThemeResource MailTitleBarBrush}"
+                BorderBrush="{ThemeResource MailBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="12,0,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- أيقونة النافذة (تُستخدم أيضاً لأيقونة Tray) -->
+                <Image x:Name="HeaderIcon"
+                       Grid.Column="0"
+                       Width="18"
+                       Height="18"
+                       Margin="0,0,10,0"
+                       VerticalAlignment="Center"
+                       Stretch="UniformToFill" />
+
+                <!-- العنوان -->
+                <TextBlock x:Name="TitleTextBlock"
+                           Grid.Column="1"
+                           VerticalAlignment="Center"
+                           FontFamily="{StaticResource MailFontDisplay}"
+                           FontSize="13.5"
+                           FontWeight="SemiBold"
+                           Foreground="{ThemeResource MailTitleBarForegroundBrush}"
+                           TextTrimming="CharacterEllipsis" />
+
+                <!-- أزرار التحكم: Tray, Minimize, Close -->
+                <StackPanel x:Name="CaptionButtonsPanel"
+                            Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Stretch">
+
+                    <!-- زر إرسال إلى Tray -->
+                    <Button x:Name="TrayButton"
+                            Width="46"
+                            Height="44"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            CornerRadius="0"
+                            ToolTipService.ToolTip="Send to Tray"
+                            Click="TrayButton_Click">
+                        <FontIcon Glyph="&#xE8A7;"
+                                  FontSize="13"
+                                  Foreground="{ThemeResource MailTitleBarForegroundBrush}" />
+                    </Button>
+
+                    <!-- زر تصغير Minimize -->
+                    <Button x:Name="MinimizeButton"
+                            Width="46"
+                            Height="44"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            CornerRadius="0"
+                            ToolTipService.ToolTip="Minimize"
+                            Click="MinimizeButton_Click">
+                        <FontIcon Glyph="&#xE921;"
+                                  FontSize="12"
+                                  Foreground="{ThemeResource MailTitleBarForegroundBrush}" />
+                    </Button>
+
+                    <!-- زر إغلاق Close -->
+                    <Button x:Name="CloseButton"
+                            x:FieldModifier="public"
+                            Width="46"
+                            Height="44"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            CornerRadius="0"
+                            ToolTipService.ToolTip="Close"
+                            Click="CloseButton_Click">
+                        <Button.Resources>
+                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver"
+                                             Color="{Binding Source={ThemeResource MailTitleBarCloseHoverBrush}, Path=Color}" />
+                            <SolidColorBrush x:Key="ButtonForegroundPointerOver"
+                                             Color="#FFFFFFFF" />
+                        </Button.Resources>
+                        <FontIcon Glyph="&#xE8BB;"
+                                  FontSize="11"
+                                  Foreground="{ThemeResource MailTitleBarForegroundBrush}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 2. BODY ==================== -->
+        <ScrollViewer Grid.Row="1"
+                      Padding="20,18,20,18"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <ContentPresenter x:Name="BodyContentPresenter"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Stretch" />
+        </ScrollViewer>
+
+        <!-- ==================== 3. FOOTER ==================== -->
+        <!-- محتوى حرّ يملؤه المضيف (أزراره الخاصة)؛ يُخفى الفوتر كاملًا عند غياب المحتوى -->
+        <Border x:Name="FooterBorder"
+                Grid.Row="2"
+                Background="{ThemeResource MailSidebarBrush}"
+                BorderBrush="{ThemeResource MailBorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,12,16,12">
+            <ContentPresenter x:Name="FooterContentPresenter"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Stretch" />
+        </Border>
+    </Grid>
+</Window>

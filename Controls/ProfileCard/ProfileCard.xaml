@@ -1,0 +1,224 @@
+<UserControl
+    x:Class="BrowserUI.Controls.ProfileCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:materialIcons="using:Material.Icons.WinUI3"
+    mc:Ignorable="d">
+
+    <!-- Compact vertical (portrait) profile card: avatar centered on top,
+         identity lines + actions stacked centered below it.
+         The account color (AccountAccentColor) tints the avatar and the
+         provider badge; everything else follows the app theme brushes. -->
+    <!-- هالة زرقاء متدرجة خلف الكارد للحساب الحالي فقط -->
+    <Grid MinHeight="300">
+        <Border
+            Margin="0"
+            BorderBrush="{ThemeResource MailProviderBlueLightBrush}"
+            BorderThickness="2"
+            CornerRadius="15"
+            Opacity="0.28"
+            Visibility="{x:Bind CurrentGlowVisibility, Mode=OneWay}" />
+        <Border
+            Margin="1"
+            BorderBrush="{ThemeResource MailProviderBlueLightBrush}"
+            BorderThickness="1"
+            CornerRadius="14"
+            Opacity="0.6"
+            Visibility="{x:Bind CurrentGlowVisibility, Mode=OneWay}" />
+
+        <Border
+            x:Name="CardRoot"
+            Margin="2"
+            Padding="16,20"
+            Background="{ThemeResource MailCardBrush}"
+            BorderBrush="{x:Bind ShellBorderBrush, Mode=OneWay}"
+            BorderThickness="1"
+            CornerRadius="12">
+
+        <StackPanel Spacing="10">
+
+            <!-- الأفاتار: الأحرف الأولى/الإيموجي أسفلًا، والصورة (إن وُجدت) فوقه -->
+            <Border
+                x:Name="AvatarFrame"
+                Width="88"
+                Height="88"
+                HorizontalAlignment="Center"
+                Background="{ThemeResource MailBrandSoftBrush}"
+                CornerRadius="44">
+                <Grid>
+                    <TextBlock
+                        x:Name="AvatarTextBlock"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontFamily="{ThemeResource MailFontDisplay}"
+                        FontSize="30"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        IsHitTestVisible="False"
+                        Text="{x:Bind AvatarText, Mode=OneWay}" />
+                    <!-- الصورة الافتراضية عندما لا توجد صورة بروفايل ولا إيموجي.
+                         تُرسم كخلفية ImageBrush على نفس الإطار الدائري بدل عنصر
+                         Image: الفرشاة تملأ مساحة الإطار كاملة دائمًا (قصّ مركزي
+                         UniformToFill) مهما كان بُعد الصورة الأصلي، فلا يظهر
+                         لون خلفية الإطار في أي فراغ حول الصورة. -->
+                    <Border
+                        CornerRadius="44"
+                        Visibility="{x:Bind HasDefaultAvatar, Mode=OneWay}">
+                        <Border.Background>
+                            <ImageBrush
+                                ImageSource="{x:Bind DefaultAvatarImage, Mode=OneWay}"
+                                Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                    <Border
+                        CornerRadius="44"
+                        Visibility="{x:Bind HasAvatarImage, Mode=OneWay}">
+                        <Border.Background>
+                            <ImageBrush
+                                ImageSource="{x:Bind AvatarSource, Mode=OneWay}"
+                                Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- البيانات والإجراءات -->
+            <StackPanel Spacing="4">
+
+                <!-- الصف 1: الاسم متمركزًا (أول كلمة عريض والباقي خفيف) + شارة المزود
+                     (الحساب الحالي يُميَّز بإطار أزرق متوهج حول الكارد كله) -->
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    HorizontalAlignment="Center">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontFamily="{ThemeResource MailFontDisplay}"
+                        FontSize="19"
+                        Foreground="{ThemeResource MailForegroundBrush}"
+                        IsHitTestVisible="False"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap">
+                        <Run FontWeight="Bold" Text="{x:Bind FirstName, Mode=OneWay}" />
+                        <Run FontWeight="Light" Text="{x:Bind LastName, Mode=OneWay}" />
+                    </TextBlock>
+
+                    <!-- شعار المزود الرسمي (للأسماء المعروفة) في بلاطة بيضاء؛
+                         الاسم يبقى في الـ ToolTip/قارئ الشاشة -->
+                    <Border
+                        x:Name="ProviderLogoBadge"
+                        Width="26"
+                        Height="26"
+                        Padding="3"
+                        VerticalAlignment="Center"
+                        Background="White"
+                        BorderBrush="{ThemeResource MailFieldBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        ToolTipService.ToolTip="{x:Bind ProviderText, Mode=OneWay}"
+                        Visibility="{x:Bind ProviderLogoVisibility, Mode=OneWay}">
+                        <Image
+                            AutomationProperties.Name="{x:Bind ProviderText, Mode=OneWay}"
+                            IsHitTestVisible="False"
+                            Source="{x:Bind ProviderLogo, Mode=OneWay}"
+                            Stretch="Uniform" />
+                    </Border>
+
+                    <Border
+                        x:Name="ProviderBadge"
+                        Padding="8,2,8,3"
+                        VerticalAlignment="Center"
+                        Background="{ThemeResource MailBrandSoftBrush}"
+                        CornerRadius="8"
+                        Visibility="{x:Bind ProviderVisibility, Mode=OneWay}">
+                        <TextBlock
+                            FontFamily="{ThemeResource MailFontBody}"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            IsHitTestVisible="False"
+                            Text="{x:Bind ProviderText, Mode=OneWay}" />
+                    </Border>
+
+                </StackPanel>
+
+                <!-- الصف 2: البريد الإلكتروني متمركزًا -->
+                <TextBlock
+                    FontFamily="{ThemeResource MailFontBody}"
+                    FontSize="13"
+                    Foreground="{ThemeResource MailMutedForegroundBrush}"
+                    HorizontalAlignment="Stretch"
+                    IsHitTestVisible="False"
+                    TextAlignment="Center"
+                    Text="{x:Bind Email, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+
+                <!-- الصف 3: البيانات الثانوية متمركزة (عدد التطبيقات/التبويبات/آخر فتح) -->
+                <TextBlock
+                    FontFamily="{ThemeResource MailFontBody}"
+                    FontSize="12"
+                    Foreground="{ThemeResource MailMutedForegroundBrush}"
+                    HorizontalAlignment="Stretch"
+                    IsHitTestVisible="False"
+                    TextAlignment="Center"
+                    Text="{x:Bind SecondaryMeta, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+
+                <!-- الصف 4: الإجراءات (تعديل / حذف) أيقونات فقط بنمط
+                     زر Cancel في دايلوج تبديل الحساب، ممتدة بالتساوي بعرض الكارت.
+                     لا زر فتح هنا: النقر على الكارت نفسه يدخل مساحة العمل -->
+                <Grid Margin="0,8,0,0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button
+                        Grid.Column="0"
+                        HorizontalAlignment="Stretch"
+                        Height="40"
+                        Padding="0"
+                        AutomationProperties.Name="{x:Bind SecondaryActionText, Mode=OneWay}"
+                        Background="{ThemeResource MailAccentBrush}"
+                        BorderBrush="{ThemeResource MailFieldBorderBrush}"
+                        BorderThickness="1"
+                        Command="{x:Bind SecondaryActionCommand, Mode=OneWay}"
+                        CornerRadius="{ThemeResource MailRadiusLg}"
+                        Foreground="{ThemeResource MailForegroundBrush}"
+                        ToolTipService.ToolTip="{x:Bind SecondaryActionText, Mode=OneWay}"
+                        Click="OnSecondaryActionClick">
+                        <materialIcons:MaterialIcon
+                            FontSize="22"
+                            Foreground="{ThemeResource MailForegroundBrush}"
+                            IsHitTestVisible="False"
+                            Kind="{x:Bind SecondaryActionGlyph, Mode=OneWay}" />
+                    </Button>
+
+                    <Button
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        Height="40"
+                        Padding="0"
+                        AutomationProperties.Name="{x:Bind TertiaryActionText, Mode=OneWay}"
+                        Background="{ThemeResource MailAccentBrush}"
+                        BorderBrush="{ThemeResource MailFieldBorderBrush}"
+                        BorderThickness="1"
+                        Command="{x:Bind TertiaryActionCommand, Mode=OneWay}"
+                        CornerRadius="{ThemeResource MailRadiusLg}"
+                        Foreground="{ThemeResource MailDestructiveBrush}"
+                        ToolTipService.ToolTip="{x:Bind TertiaryActionText, Mode=OneWay}"
+                        Click="OnTertiaryActionClick">
+                        <materialIcons:MaterialIcon
+                            FontSize="22"
+                            Foreground="{ThemeResource MailDestructiveBrush}"
+                            IsHitTestVisible="False"
+                            Kind="{x:Bind TertiaryActionGlyph, Mode=OneWay}" />
+                    </Button>
+                </Grid>
+
+            </StackPanel>
+        </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

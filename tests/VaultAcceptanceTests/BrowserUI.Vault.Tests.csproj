@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- win-x64 so the e_sqlite3 native library resolves on this machine. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.10" />
+  </ItemGroup>
+
+  <!-- The vault sources are linked, not copied, and the WinUI app project is
+       not referenced — so these tests exercise the storage layer alone. -->
+  <ItemGroup>
+    <Compile Include="..\..\Services\Vault\VaultConstants.cs" Link="Vault\VaultConstants.cs" />
+    <Compile Include="..\..\Services\Vault\DpapiPasswordProtector.cs" Link="Vault\DpapiPasswordProtector.cs" />
+    <Compile Include="..\..\Services\Vault\VaultCrypto.cs" Link="Vault\VaultCrypto.cs" />
+    <Compile Include="..\..\Services\Vault\SqliteMemoryImage.cs" Link="Vault\SqliteMemoryImage.cs" />
+    <Compile Include="..\..\Services\Vault\EncryptedSqliteVault.cs" Link="Vault\EncryptedSqliteVault.cs" />
+    <Compile Include="..\..\Services\Vault\IVaultSchemaProvider.cs" Link="Vault\IVaultSchemaProvider.cs" />
+    <Compile Include="..\..\Services\Vault\BrowserUiVaultSchema.cs" Link="Vault\BrowserUiVaultSchema.cs" />
+    <Compile Include="..\..\Services\WKeepassCrypto.cs" Link="WKeepassCrypto.cs" />
+    <Compile Include="..\..\Services\TotpGenerator.cs" Link="TotpGenerator.cs" />
+    <Compile Include="..\..\Services\PasswordGenerator.cs" Link="PasswordGenerator.cs" />
+    <Compile Include="..\..\Models\Models.cs" Link="Models.cs" />
+    <Compile Include="..\..\Services\BookmarksHtmlImporter.cs" Link="BookmarksHtmlImporter.cs" />
+  </ItemGroup>
+
+</Project>

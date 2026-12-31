@@ -1,0 +1,163 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <WindowsSdkPackageVersion>10.0.22621.57</WindowsSdkPackageVersion>
+    <RootNamespace>BrowserUI</RootNamespace>
+    <AssemblyName>BrowserUI</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\browser.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- Framework-dependent: the WindowsAppRuntime 1.7 framework package is
+         installed on this machine; self-contained local framework resource
+         resolution failed at runtime (themeresources.xaml not located). -->
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <!-- Standard PRI generation is enabled (PRI phase 1): the default
+         AppxGeneratePriEnabled=true from MrtCore.PriGen.targets applies, so a
+         PRI file is generated next to the exe. The VS AppxPackage/Pri task
+         assemblies are absent on this machine, so Directory.Build.targets
+         supplies the missing pieces by calling makepri.exe directly. -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!--
+    WinUI 3 + SQLite: the Windows App SDK provides WebView2; storage is
+    SQLite via Microsoft.Data.Sqlite on the e_sqlite3 provider only
+    (winsqlite3 is forbidden — it does not guarantee serialize/deserialize).
+    A global SQLite database holds settings/the account registry, and each
+    account has its own encrypted vault database (see AGENTS.md).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.250606001" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.10" />
+    <PackageReference Include="Material.Icons.WinUI3" Version="3.0.2" />
+  </ItemGroup>
+
+  <!-- Material.Icons.WinUI3 is built against Microsoft.Windows.SDK.NET
+       10.0.22621, newer than this project's default 19041 targeting pack
+       (NETSDK1148). Select the 22621 Windows SDK.NET targeting pack via
+       WindowsSdkPackageVersion: 10.0.22621.57 is the newest stable 22621
+       pack still carrying a net8.0 lib (10.0.22621.86+ dropped it, which
+       breaks this net8.0 project with CS1705). The TargetFramework and
+       TargetPlatformMinVersion stay unchanged; Microsoft.Windows.SDK.
+       BuildTools itself is elevated transitively to 10.0.26100.1. -->
+
+  <!-- Material.Icons.WinUI3 ships its control template as a loose .xaml
+       under the package lib folder (Material.Icons.WinUI3\Themes\
+       Generic.xaml) with no build targets surfacing it to consumers.
+       Surface it as consumer Content so it is copied next to the exe
+       and indexed by BrowserUI.pri via the standard PRI layout flow.
+       Keep the version folder in sync with the PackageReference above. -->
+  <ItemGroup>
+    <Content Include="$(NuGetPackageRoot)material.icons.winui3\3.0.2\lib\net8.0-windows10.0.18362\Material.Icons.WinUI3\Themes\Generic.xaml"
+             Link="Material.Icons.WinUI3\Themes\Generic.xaml"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Acceptance tests live in their own project under tests/ and must not
+       be compiled into the app. -->
+  <ItemGroup>
+    <Compile Remove="tests\**\*.cs" />
+    <!-- Reference plans/snippets under plan\ are not part of the app. -->
+    <Compile Remove="plan\**\*.cs" />
+    <Page Remove="plan\**\*.xaml" />
+    <!-- installer\app is the publish staging folder inside the project
+         (copies of the built output, incl. MaterialIcon's Generic.xaml);
+         its .xaml copies must never be compiled as pages again. -->
+    <Page Remove="installer\**\*.xaml" />
+  </ItemGroup>
+
+  <!-- winui3-theme/Theme.xaml is the theme source file; it is excluded from
+       the Page glob because compiling it as a standalone page crashes
+       XamlCompiler on this machine. Its dictionaries are inlined into
+       App.xaml instead (regenerate the inline block when the theme changes). -->
+  <ItemGroup>
+    <Page Remove="winui3-theme\Theme.xaml" />
+  </ItemGroup>
+
+  <!-- App icon (exe/taskbar) and in-app logo: copy next to the exe so the
+       window icon and the ms-appx:///Assets/browser.png images resolve. -->
+  <ItemGroup>
+    <Content Update="Assets\browser.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Update="Assets\browser.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- App logo (SVG) shown by the animated kebab/menu button in the
+         navigation bar (ChromeNavigationBar MenuLogoImage). -->
+    <Content Include="Assets\Browser.svg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Default avatar shown on account profile cards without a picture
+         (Controls/ProfileCard, ms-appx:///Assets/ProfileCard/default-avatar.png). -->
+    <Content Include="Assets\ProfileCard\default-avatar.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Per-platform window icons for the social media panel windows
+         (Controllers/SocialPanel.cs, launched via LaunchAppAsWindow). -->
+    <Content Include="Assets\SocialIcons\*.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- The sites' own brand icons in the social panel / management page
+         tiles and app-window headers (Controllers/SocialPanel.cs), extracted
+         from the .ico files above; same pattern as the AI icons below. -->
+    <Content Include="Assets\SocialIcons\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Original brand icons for the AI panel tiles and windows
+         (Controllers/AiPanel.cs, launched via LaunchAppAsWindow). -->
+    <Content Include="Assets\AiIcons\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\AiIcons\*.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Original brand icons for the design sites panel tiles and
+         windows (Controllers/SiteCatalogPanels.cs, launched via
+         LaunchAppAsWindow). -->
+    <Content Include="Assets\DesignIcons\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\DesignIcons\*.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Original brand icons for the back-end sites panel tiles and
+         windows (Controllers/SiteCatalogPanels.cs, launched via
+         LaunchAppAsWindow). -->
+    <Content Include="Assets\BackendIcons\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\BackendIcons\*.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Original brand icons for the job sites panel tiles and
+         windows (Controllers/SiteCatalogPanels.cs, launched via
+         LaunchAppAsWindow). -->
+    <Content Include="Assets\JobIcons\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\JobIcons\*.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Official provider logos (Google/Microsoft/GitHub) shown on account
+         profile cards instead of the provider name text. -->
+    <Content Include="Assets\ProviderIcons\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Optional generated offline-page artwork (Controllers/OfflinePage.cs):
+         absent today (the scene is drawn in code); when the file is later
+         dropped in, it is copied next to the exe and layered over the scene. -->
+    <Content Update="Assets\offline-caveman.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

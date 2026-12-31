@@ -1,0 +1,570 @@
+<Project>
+
+  <!--
+    Workaround for machines without the Visual Studio "AppxPackage" MSBuild
+    tasks assembly (Microsoft.Build.AppxPackage.dll): the only unconditional
+    user of that task in the Windows App SDK targets is
+    CopyLocalFilesOutputGroup (payload de-duplication for output groups).
+    This redefinition is identical to the SDK one except de-duplication uses
+    the built-in MSBuild RemoveDuplicates task. Output still contains the
+    same files; only path-normalized duplicate detection is weaker, which
+    does not affect build or run. Remove this file on machines with the
+    full VS UWP tooling installed if exact SDK behavior is desired.
+  -->
+  <Target Name="CopyLocalFilesOutputGroup"
+          DependsOnTargets="$(CopyLocalFilesOutputGroupDependsOn)"
+          Returns="@(CopyLocalFilesOutputGroupOutput)">
+
+    <ItemGroup>
+      <_CopyLocalFilesOutputGroupOutputFromReferences Include="@(ReferenceCopyLocalPaths)"
+                                       Condition="'%(ReferenceCopyLocalPaths.Extension)' != '.xml' or '$(AppxCopyLocalFilesOutputGroupIncludeXmlFiles)' == 'true'">
+        <TargetPath>%(ReferenceCopyLocalPaths.DestinationSubDirectory)%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)</TargetPath>
+      </_CopyLocalFilesOutputGroupOutputFromReferences>
+    </ItemGroup>
+
+    <RemoveDuplicates Inputs="@(_CopyLocalFilesOutputGroupOutputFromReferences)">
+      <Output TaskParameter="Filtered" ItemName="CopyLocalFilesOutputGroupOutput" />
+    </RemoveDuplicates>
+
+    <ItemGroup>
+      <_WinmdWithImplementation
+          Include="@(CopyLocalFilesOutputGroupOutput)"
+          Condition="'%(CopyLocalFilesOutputGroupOutput.Extension)' == '.winmd'
+                       AND '%(CopyLocalFilesOutputGroupOutput.Filename)' != 'platform'
+                       AND '%(CopyLocalFilesOutputGroupOutput.Implementation)' != ''"
+                  />
+
+      <_WinmdWithImplementationTargetPath Include="@(_WinmdWithImplementation->'%(DestinationSubDirectory)%(Implementation)')">
+        <OriginalItemSpec>%(Identity)</OriginalItemSpec>
+      </_WinmdWithImplementationTargetPath>
+      <_CopyLocalFilesOutputGroupOutputTargetPath Include="@(CopyLocalFilesOutputGroupOutput->'%(TargetPath)')"/>
+      <_WinmdSatifiedImplementation Include="@(_WinmdWithImplementationTargetPath)"
+                                  Condition="'@(_WinmdWithImplementationTargetPath)' == '@(_CopyLocalFilesOutputGroupOutputTargetPath)' AND '%(Identity)' != ''"/>
+      <_WinmdWithImplementation Remove="@(_WinmdSatifiedImplementation->'%(OriginalItemSpec)')" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <CopyLocalFilesOutputGroupOutput Include="%(_WinmdWithImplementation.RootDir)%(_WinmdWithImplementation.Directory)%(_WinmdWithImplementation.Implementation)"
+                                       Condition="Exists('%(_WinmdWithImplementation.RootDir)%(_WinmdWithImplementation.Directory)%(_WinmdWithImplementation.Implementation)')">
+        <TargetPath>%(_WinmdWithImplementation.DestinationSubDirectory)%(_WinmdWithImplementation.Implementation)</TargetPath>
+      </CopyLocalFilesOutputGroupOutput>
+    </ItemGroup>
+
+  </Target>
+
+
+  <!-- GetMrtPackagingOutputs override: ExpandPayloadDirectories (missing VS task) replaced by pass-through; unpackaged outputs are files, not directories. -->
+  <Target Name="GetMrtPackagingOutputs"
+          Returns="@(PackagingOutputs)"
+          DependsOnTargets="$(GetPackagingOutputsDependsOn)">
+
+    <CallTarget Targets="BuiltProjectOutputGroup" Condition="'$(IncludeBuiltProjectOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_BuiltProjectOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="%(_BuiltProjectOutputGroupOutput.FinalOutputPath)">
+        <TargetPath>%(_BuiltProjectOutputGroupOutput.TargetPath)</TargetPath>
+        <OutputGroup>BuiltProjectOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="DebugSymbolsProjectOutputGroup" Condition="'$(IncludeDebugSymbolsProjectOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_DebugSymbolsProjectOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="%(_DebugSymbolsProjectOutputGroupOutput.FinalOutputPath)">
+        <OutputGroup>DebugSymbolsProjectOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="DocumentationProjectOutputGroup" Condition="'$(IncludeDocumentationProjectOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_DocumentationProjectOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_DocumentationProjectOutputGroupOutput)">
+        <OutputGroup>DocumentationProjectOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="SatelliteDllsProjectOutputGroup" Condition="'$(IncludeSatelliteDllsProjectOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_SatelliteDllsProjectOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_SatelliteDllsProjectOutputGroupOutput)">
+        <OutputGroup>SatelliteDllsProjectOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="SourceFilesProjectOutputGroup" Condition="'$(IncludeSourceFilesProjectOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_SourceFilesProjectOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_SourceFilesProjectOutputGroupOutput)">
+        <OutputGroup>SourceFilesProjectOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="SGenFilesOutputGroup" Condition="'$(IncludeSGenFilesOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_SGenFilesOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_SGenFilesOutputGroupOutput)">
+        <OutputGroup>SGenFilesOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="CopyLocalFilesOutputGroup" Condition="'$(IncludeCopyLocalFilesOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_CopyLocalFilesOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_CopyLocalFilesOutputGroupOutput)">
+        <OutputGroup>CopyLocalFilesOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="GetCopyToOutputDirectoryItemsOutputGroup" Condition="'$(IncludeGetCopyToOutputDirectoryItemsOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_GetCopyToOutputDirectoryItemsOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_GetCopyToOutputDirectoryItemsOutputGroupOutput)">
+        <OutputGroup>GetCopyToOutputDirectoryItemsOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="ComFilesOutputGroup" Condition="'$(IncludeComFilesOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_ComFilesOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_ComFilesOutputGroupOutput)">
+        <OutputGroup>ComFilesOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="CopyWinmdArtifactsOutputGroup" Condition="'$(IncludeCopyWinmdArtifactsOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_CopyWinmdArtifactsOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_CopyWinmdArtifactsOutputGroupOutput)">
+        <OutputGroup>CopyWinmdArtifactsOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="SDKRedistOutputGroup" Condition="'$(IncludeSDKRedistOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_SDKRedistOutputGroupOutput"/>
+    </CallTarget>
+
+    <ItemGroup Condition="'$(AppxExcludeXbfFromSdkPayloadWhenXamlIsPresent)' == 'true'">
+      <!-- If extension SDK contains both XAML and XBF files, do not package XBF files from SDK -->
+      <_SDKRedistRedundantXBF Include="@(_SDKRedistOutputGroupOutput->'%(RootDir)%(Directory)%(Filename).xbf')"
+                              Condition="'%(Extension)'=='.xaml'" />
+      <_SDKRedistOutputGroupOutput Remove="@(_SDKRedistRedundantXBF)" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_SDKRedistOutputGroupOutput)">
+        <OutputGroup>SDKRedistOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+      <_PackagingOutputsUnexpanded Remove="@(RemoveSdkFilesFromAppxPackage)" />
+    </ItemGroup>
+
+    <CallTarget Targets="PriFilesOutputGroup" Condition="'$(IncludePriFilesOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_PriFilesOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_PriFilesOutputGroupOutput)">
+        <OutputGroup>PriFilesOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="ContentFilesProjectOutputGroup" Condition="'$(IncludeContentFilesProjectOutputGroup)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_ContentFilesProjectOutputGroupOutput"/>
+    </CallTarget>
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_ContentFilesProjectOutputGroupOutput)">
+        <OutputGroup>ContentFilesProjectOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+        <TargetPath Condition="'$(AppxPackage)' != 'true' and '$(PriInitialPath)' != ''">$(PriInitialPath)\%(_ContentFilesProjectOutputGroupOutput.TargetPath)</TargetPath>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <CallTarget Targets="CustomOutputGroupForPackaging" Condition="'$(IncludeCustomOutputGroupForPackaging)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_CustomOutputGroupForPackagingOutput"/>
+    </CallTarget>
+
+    <ItemGroup Condition="'$(DisableEmbeddedXbf)' != 'true'">
+      <_PackagingOutputsUnexpanded Include="@(_CustomOutputGroupForPackagingOutput)" Condition="'%(_CustomOutputGroupForPackagingOutput.ReferenceSourceTarget)' == 'ExpandSDKReference'">
+        <OutputGroup>SDKRedistOutputGroup</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+        <TargetPath Condition="'$(AppxPackage)' != 'true' and '$(PriInitialPath)' != ''">$(PriInitialPath)\%(_CustomOutputGroupForPackagingOutput.TargetPath)</TargetPath>
+      </_PackagingOutputsUnexpanded>
+      <_CustomOutputGroupForPackagingOutput Remove="@(_CustomOutputGroupForPackagingOutput)" Condition="'%(_CustomOutputGroupForPackagingOutput.ReferenceSourceTarget)' == 'ExpandSDKReference'"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <_PackagingOutputsUnexpanded Include="@(_CustomOutputGroupForPackagingOutput)" Condition="'%(Extension)' != '.xbf'">
+        <OutputGroup>CustomOutputGroupForPackaging</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+        <TargetPath Condition="'$(AppxPackage)' != 'true' and '$(PriInitialPath)' != ''">$(PriInitialPath)\%(_CustomOutputGroupForPackagingOutput.TargetPath)</TargetPath>
+      </_PackagingOutputsUnexpanded>
+      <_PackagingOutputsUnexpanded Include="@(_CustomOutputGroupForPackagingOutput)" Condition="'%(Extension)' == '.xbf' AND '$(_SupportXbfAsEmbedFileResources)' != 'true'">
+        <OutputGroup>CustomOutputGroupForPackaging</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+        <TargetPath Condition="'$(AppxPackage)' != 'true' and '$(PriInitialPath)' != ''">$(PriInitialPath)\%(_CustomOutputGroupForPackagingOutput.TargetPath)</TargetPath>
+      </_PackagingOutputsUnexpanded>
+      <_PackagingOutputsUnexpanded Include="@(_CustomOutputGroupForPackagingOutput)" Condition="'%(Extension)' == '.xbf' AND '$(_SupportXbfAsEmbedFileResources)' == 'true'">
+        <OutputGroup>EmbedOutputGroupForPackaging</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+        <TargetPath Condition="'$(AppxPackage)' != 'true' and '$(PriInitialPath)' != ''">$(PriInitialPath)\%(_CustomOutputGroupForPackagingOutput.TargetPath)</TargetPath>
+      </_PackagingOutputsUnexpanded>
+    </ItemGroup>
+
+    <ItemGroup><_PackagingOutputsExpanded Include="@(_PackagingOutputsUnexpanded)" /></ItemGroup>
+
+    <CallTarget Targets="GetResolvedSDKReferences" Condition="'$(IncludeGetResolvedSDKReferences)' == 'true'">
+      <Output TaskParameter="TargetOutputs" ItemName="_GetResolvedSDKReferencesOutputWithoutMetadata"/>
+    </CallTarget>
+    <ItemGroup>
+      <_GetResolvedSDKReferencesOutput Include="@(_GetResolvedSDKReferencesOutputWithoutMetadata)">
+        <OutputGroup>GetResolvedSDKReferences</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_GetResolvedSDKReferencesOutput>
+    </ItemGroup>
+
+    <CallTarget Targets="_GetProjectArchitecture">
+      <Output TaskParameter="TargetOutputs" ItemName="_ProjectArchitecture" />
+    </CallTarget>
+
+    <ItemGroup>
+      <_ProjectArchitectureItem Include="@(_ProjectArchitecture)">
+        <OutputGroup>_GetProjectArchitecture</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+      </_ProjectArchitectureItem>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectPriFile Include="$(ProjectPriFullPath)" Condition="'$(IncludeProjectPriFile)' == 'true'">
+        <OutputGroup>ProjectPriFile</OutputGroup>
+        <ProjectName>$(ProjectName)</ProjectName>
+        <TargetPath>$(ProjectPriFileName)</TargetPath>
+      </ProjectPriFile>
+    </ItemGroup>
+
+    <PropertyGroup>
+      <_ContinueOnError Condition="'$(BuildingProject)' == 'true'">false</_ContinueOnError>
+      <_ContinueOnError Condition="'$(BuildingProject)' != 'true'">true</_ContinueOnError>
+    </PropertyGroup>
+
+    <MSBuild
+      Projects="@(_MSBuildProjectReferenceExistent)"
+      Targets="GetMrtPackagingOutputs"
+      BuildInParallel="$(BuildInParallel)"
+      Properties="%(_MSBuildProjectReferenceExistent.SetConfiguration); %(_MSBuildProjectReferenceExistent.SetPlatform); %(_MSBuildProjectReferenceExistent.SetTargetFramework)"
+      Condition="'@(_MSBuildProjectReferenceExistent)' != ''
+                 and '%(_MSBuildProjectReferenceExistent.BuildReference)' == 'true'
+                 and '%(_MSBuildProjectReferenceExistent.ReferenceOutputAssembly)' == 'true'"
+      SkipNonexistentTargets="true"
+      ContinueOnError="$(_ContinueOnError)"
+      RemoveProperties="%(_MSBuildProjectReferenceExistent.GlobalPropertiesToRemove)$(_GlobalPropertiesToRemoveFromProjectReferences)">
+      <Output TaskParameter="TargetOutputs" ItemName="_PackagingOutputsFromOtherMrtCoreProjects"/>
+    </MSBuild>
+
+    <!-- The referenced project may not be using MRTCore. In that case, GetMrtPackagingOutputs won't be defined. However, if the
+         project is of type UWP, it'll have GetPackagingOutputs defined. So, try calling GetPackagingOutputs. If it does not exist,
+         we simply no-op - see the SkipNonexistentTargets parameter below. -->
+    <MSBuild
+      Projects="@(_MSBuildProjectReferenceExistent)"
+      Targets="GetPackagingOutputs"
+      BuildInParallel="$(BuildInParallel)"
+      Properties="%(_MSBuildProjectReferenceExistent.SetConfiguration); %(_MSBuildProjectReferenceExistent.SetPlatform); %(_MSBuildProjectReferenceExistent.SetTargetFramework)"
+      Condition="'@(_MSBuildProjectReferenceExistent)' != ''
+                 and '%(_MSBuildProjectReferenceExistent.BuildReference)' == 'true'
+                 and '%(_MSBuildProjectReferenceExistent.ReferenceOutputAssembly)' == 'true'"
+      SkipNonexistentTargets="true"
+      ContinueOnError="$(_ContinueOnError)"
+      RemoveProperties="%(_MSBuildProjectReferenceExistent.GlobalPropertiesToRemove)$(_GlobalPropertiesToRemoveFromProjectReferences)">
+      <Output TaskParameter="TargetOutputs" ItemName="_PackagingOutputsFromOtherUwpProjects"/>
+    </MSBuild>
+
+    <ItemGroup>
+      <_PackagingOutputsOutsideLayout Include="@(ProjectPriFile)" />
+      <_PackagingOutputsOutsideLayout Include="@(_PackagingOutputsExpanded)" />
+      <_PackagingOutputsOutsideLayout Include="@(_GetResolvedSDKReferencesOutput)" />
+      <_PackagingOutputsOutsideLayout Include="@(_PackagingOutputsFromOtherMrtCoreProjects)" />
+      <_PackagingOutputsOutsideLayout Include="@(_PackagingOutputsFromOtherUwpProjects)" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PathsToExcludeFromLayoutOutputGroup Include="@(_PackagingOutputsOutsideLayout->'%(TargetPath)')" />
+      <PathsToExcludeFromLayoutOutputGroup Include="$(AppxManifestTargetPath)" />
+      <PathsToExcludeFromLayoutOutputGroup Include="$(DeploymentRecipeTargetPath)" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <DirsToExcludeFromLayoutOutputGroup Include="$(WinMetadataDir)" />
+      <DirsToExcludeFromLayoutOutputGroup Include="$(EntryPointDir)" />
+    </ItemGroup>
+
+    
+
+    <ItemGroup>
+      <PackagingOutputs Include="@(_PackagingOutputsFromLayout)">
+        <ProjectName>$(ProjectName)</ProjectName>
+        <OutputGroup>LayoutOutputGroup</OutputGroup>
+      </PackagingOutputs>
+      <PackagingOutputs Include="@(_PackagingOutputsOutsideLayout)" />
+      <PackagingOutputs Include="@(_ProjectArchitectureItem)" />
+    </ItemGroup>
+
+    <!-- Remove all .xaml files from the payload that correlate with a .xbf file -->
+    <ItemGroup>
+      <_PackagingOutputsXbfXaml Include="$([System.IO.Path]::ChangeExtension('%(PackagingOutputs.Identity)','.xaml'))" Condition="'%(Extension)' == '.xbf'" />
+      <PackagingOutputs Remove="@(_PackagingOutputsXbfXaml)" />
+    </ItemGroup>
+
+  </Target>
+  <!-- _GetPackageArchitecture / _GetDefaultResourceLanguage overrides:
+       the SDK versions use missing VS AppxPackage tasks; for this unpackaged
+       x64 app the package architecture is x64 and the default language en-US. -->
+  <Target Name="_GetPackageArchitecture">
+    <PropertyGroup Condition="'$(PackageArchitecture)' == ''">
+      <PackageArchitecture Condition="'$(Platform)' == 'x64'">x64</PackageArchitecture>
+      <PackageArchitecture Condition="'$(PackageArchitecture)' == ''">$(Platform)</PackageArchitecture>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="_GetDefaultResourceLanguage">
+    <PropertyGroup>
+      <DefaultResourceLanguage Condition="'$(DefaultResourceLanguage)' == ''">en-US</DefaultResourceLanguage>
+    </PropertyGroup>
+  </Target>
+
+  <!--
+    PRI phase 1 overrides (MrtCore.PriGen.targets): enabling standard PRI
+    generation invokes targets that use tasks from the VS AppxPackage /
+    Pri.Tasks assemblies (Microsoft.Build.AppxPackage.dll and
+    Microsoft.Build.Packaging.Pri.Tasks.dll), which are absent on this
+    machine. The targets below replace only those task calls:
+    - AddPriPayloadFilesToCopyToOutputDirectoryItems: ExpandPriContent
+      replaced by pass-through (no expanded payload; unpackaged outputs
+      are loose files, as with GetMrtPackagingOutputs above).
+    - _GetPriFilesFromPayload: RemoveDuplicatePriFiles replaced by the
+      built-in RemoveDuplicates task (same substitution as
+      CopyLocalFilesOutputGroup above).
+    - _ExpandPriFiles: ExpandPriContent replaced by pass-through (its
+      output is only consumed by Appx packaging, not by unpackaged run).
+    - _GenerateProjectPriFile: GeneratePriConfigurationFiles +
+      CreatePriConfigXmlForFullIndex + GenerateProjectPriFile replaced by
+      a staging layout folder, the same priconfig.xml/resfiles the VS
+      tasks produce, and a direct makepri.exe "new" invocation using the
+      Microsoft.Windows.SDK.BuildTools package (MakePriExeFullPath).
+    Remove these overrides on machines with the full VS UWP tooling
+    installed if exact SDK behavior is desired.
+  -->
+  <Target Name="AddPriPayloadFilesToCopyToOutputDirectoryItems"
+          Condition="'$(AppxGeneratePriEnabled)' != 'false'"
+          DependsOnTargets="_GetSdkToolPaths;$(AllOutputGroupsDependsOn)">
+    <ItemGroup>
+      <_PriFilesToExpandFromReference Include="@(_ReferenceRelatedPaths->'%(FullPath)')" Condition="'%(Extension)' == '.pri'"/>
+      <_PriFilesToExpandFromReference Include="@(ReferenceCopyLocalPaths->'%(FullPath)')" Condition="'%(Extension)' == '.pri'" KeepDuplicates="false" />
+    </ItemGroup>
+    <!-- Pass-through: ExpandPriContent unavailable; _ExtraPriPayloadFiles stays empty. -->
+  </Target>
+
+  <Target Name="_GetPriFilesFromPayload" Condition="'$(ShouldComputeInputPris)' == 'true'">
+    <ItemGroup>
+      <_PriFilesFromPayloadRaw Include="@(PackagingOutputs)"
+                               Condition="'%(Extension)' == '.pri'
+                                            and '%(ProjectName)' != '$(ProjectName)'"
+                                     />
+      <_PriFilesFromPayloadRaw Include="@(PackagingOutputs)"
+                               Condition="'%(Extension)' == '.pri'
+                                            and '%(ProjectName)' == '$(ProjectName)'
+                                            and '%(OutputGroup)' != 'ProjectPriFile'"
+                                     />
+    </ItemGroup>
+
+    <RemoveDuplicates Inputs="@(_PriFilesFromPayloadRaw)">
+      <Output TaskParameter="Filtered" ItemName="_PriFilesFromPayload" />
+    </RemoveDuplicates>
+  </Target>
+
+  <Target Name="_ExpandPriFiles">
+    <!-- Pass-through: ExpandPriContent unavailable (see note above). -->
+  </Target>
+
+  <Target Name="_GenerateProjectPriFile"
+          Condition="'$(AppxGeneratePriEnabled)' == 'true'"
+          DependsOnTargets="BeforeGenerateProjectPriFile;GetMrtPackagingOutputs">
+
+    <PropertyGroup>
+      <!-- Absolute, no trailing backslash: a trailing '\' before the closing
+           quote would escape it in the makepri Exec command line. -->
+      <_PriGenStagingDir>$([System.IO.Path]::GetFullPath('$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)pri-layout'))'))</_PriGenStagingDir>
+      <_PriGenEmbedDir>$(_PriGenStagingDir)\$(AppxSubfolderWithFilesToBeEmbedded)</_PriGenEmbedDir>
+      <_PriGenConfigPath>$(_PriGenStagingDir)\priconfig.xml</_PriGenConfigPath>
+      <_PriGenFilteredLayoutResfiles>$(_PriGenStagingDir)\filtered.layout.resfiles</_PriGenFilteredLayoutResfiles>
+      <_PriGenResourcesResfiles>$(_PriGenStagingDir)\resources.resfiles</_PriGenResourcesResfiles>
+      <_PriGenPriResfiles>$(_PriGenStagingDir)\pri.resfiles</_PriGenPriResfiles>
+      <_PriGenEmbedResfiles>$(_PriGenEmbedDir)\embed.resfiles</_PriGenEmbedResfiles>
+      <_PriGenDefaultLanguage>$(DefaultResourceLanguage)</_PriGenDefaultLanguage>
+      <_PriGenDefaultLanguage Condition="'$(_PriGenDefaultLanguage)' == ''">$(DefaultLanguage)</_PriGenDefaultLanguage>
+      <_PriGenDefaultLanguage Condition="'$(_PriGenDefaultLanguage)' == ''">en-US</_PriGenDefaultLanguage>
+      <_PriGenDefaultScale>$(AppxDefaultResourceQualifierUAP_Scale)</_PriGenDefaultScale>
+      <_PriGenDefaultScale Condition="'$(_PriGenDefaultScale)' == ''">200</_PriGenDefaultScale>
+    </PropertyGroup>
+
+    <Error Condition="!Exists('$(MakePriExeFullPath)')"
+           Text="makepri.exe not found at '$(MakePriExeFullPath)'. Microsoft.Windows.SDK.BuildTools (which provides MakePriExeFullPath) is required for PRI generation." />
+
+    <!-- Same layout/embed selection as _GenerateProjectPriConfigurationFiles in MrtCore.PriGen.targets. -->
+    <ItemGroup>
+      <_PriGenLayoutFileSource Include="@(PackagingOutputs)"
+                               Condition="('%(OutputGroup)' == 'ContentFilesProjectOutputGroup'
+                                            or '%(OutputGroup)' == 'CustomOutputGroupForPackaging')
+                                          and '%(ProjectName)' == '$(ProjectName)'
+                                          and '%(PackagingOutputs.TargetPath)' != ''" />
+      <_PriGenLayoutFile Include="@(_PriGenLayoutFileSource)" Exclude="@(_AppxLayoutAssetPackageFiles)" />
+      <!-- If we have the .xbf we don't need the .xaml file. -->
+      <_PriGenLayoutFileXbfXaml Include="$([System.IO.Path]::ChangeExtension('%(_PriGenLayoutFile.Identity)','.xaml'))" Condition="'%(Extension)' == '.xbf'" />
+      <_PriGenLayoutFile Remove="@(_PriGenLayoutFileXbfXaml)" />
+
+      <_PriGenEmbedFile Include="@(PackagingOutputs)"
+                        Condition="'%(OutputGroup)' == 'EmbedOutputGroupForPackaging'
+                                   and '%(ProjectName)' == '$(ProjectName)'
+                                   and '%(PackagingOutputs.TargetPath)' != ''" />
+
+      <_PriGenPRIResourceFiltered Include="@(PRIResource)" Condition="'%(PRIResource.ExcludedFromBuild)' != 'true'" />
+
+      <_PriGenPriFileRaw Include="@(PackagingOutputs)"
+                         Condition="'%(Extension)' == '.pri' and '%(ProjectName)' != '$(ProjectName)'" />
+      <_PriGenPriFileRaw Include="@(PackagingOutputs)"
+                         Condition="'%(Extension)' == '.pri' and '%(ProjectName)' == '$(ProjectName)' and '%(OutputGroup)' != 'ProjectPriFile'" />
+    </ItemGroup>
+
+    <RemoveDuplicates Inputs="@(_PriGenPriFileRaw)">
+      <Output TaskParameter="Filtered" ItemName="_PriGenPriFileToMerge" />
+    </RemoveDuplicates>
+
+    <RemoveDir Directories="$(_PriGenStagingDir)" />
+    <MakeDir Directories="$(_PriGenStagingDir);$(_PriGenEmbedDir);$(TargetDir)" />
+
+    <Copy SourceFiles="@(_PriGenLayoutFile)"
+          DestinationFiles="@(_PriGenLayoutFile->'$(_PriGenStagingDir)\%(TargetPath)')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_PriGenEmbedFile)"
+          DestinationFiles="@(_PriGenEmbedFile->'$(_PriGenEmbedDir)\%(TargetPath)')"
+          SkipUnchangedFiles="true" />
+
+    <WriteLinesToFile File="$(_PriGenFilteredLayoutResfiles)"
+                      Lines="@(_PriGenLayoutFile->'%(TargetPath)')"
+                      Overwrite="true" />
+    <WriteLinesToFile File="$(_PriGenResourcesResfiles)"
+                      Lines="@(_PriGenPRIResourceFiltered->'%(FullPath)')"
+                      Overwrite="true" />
+    <WriteLinesToFile File="$(_PriGenPriResfiles)"
+                      Lines="@(_PriGenPriFileToMerge->'%(FullPath)')"
+                      Overwrite="true" />
+    <WriteLinesToFile File="$(_PriGenEmbedResfiles)"
+                      Lines="@(_PriGenEmbedFile->'%(TargetPath)')"
+                      Overwrite="true" />
+
+    <!-- Same priconfig.xml shape CreatePriConfigXmlForFullIndex writes: one
+         RESFILES index per resfiles list, VS default qualifiers, embed index
+         rooted at the embed folder. -->
+    <WriteLinesToFile File="$(_PriGenConfigPath)" Overwrite="true"
+                      Lines="&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;;
+&lt;resources targetOsVersion=&quot;10.0.0&quot; majorVersion=&quot;1&quot;&gt;;
+  &lt;index root=&quot;\&quot; startIndexAt=&quot;filtered.layout.resfiles&quot;&gt;;
+    &lt;default&gt;;
+      &lt;qualifier name=&quot;Language&quot; value=&quot;$(_PriGenDefaultLanguage)&quot; /&gt;;
+      &lt;qualifier name=&quot;Contrast&quot; value=&quot;standard&quot; /&gt;;
+      &lt;qualifier name=&quot;Scale&quot; value=&quot;$(_PriGenDefaultScale)&quot; /&gt;;
+      &lt;qualifier name=&quot;HomeRegion&quot; value=&quot;001&quot; /&gt;;
+      &lt;qualifier name=&quot;TargetSize&quot; value=&quot;256&quot; /&gt;;
+      &lt;qualifier name=&quot;LayoutDirection&quot; value=&quot;LTR&quot; /&gt;;
+      &lt;qualifier name=&quot;DXFeatureLevel&quot; value=&quot;DX9&quot; /&gt;;
+      &lt;qualifier name=&quot;Configuration&quot; value=&quot;&quot; /&gt;;
+      &lt;qualifier name=&quot;AlternateForm&quot; value=&quot;&quot; /&gt;;
+      &lt;qualifier name=&quot;Platform&quot; value=&quot;UAP&quot; /&gt;;
+    &lt;/default&gt;;
+    &lt;indexer-config type=&quot;RESFILES&quot; qualifierDelimiter=&quot;.&quot; /&gt;;
+  &lt;/index&gt;;
+  &lt;index root=&quot;\&quot; startIndexAt=&quot;resources.resfiles&quot;&gt;;
+    &lt;default&gt;;
+      &lt;qualifier name=&quot;Language&quot; value=&quot;$(_PriGenDefaultLanguage)&quot; /&gt;;
+      &lt;qualifier name=&quot;Contrast&quot; value=&quot;standard&quot; /&gt;;
+      &lt;qualifier name=&quot;Scale&quot; value=&quot;$(_PriGenDefaultScale)&quot; /&gt;;
+      &lt;qualifier name=&quot;HomeRegion&quot; value=&quot;001&quot; /&gt;;
+      &lt;qualifier name=&quot;TargetSize&quot; value=&quot;256&quot; /&gt;;
+      &lt;qualifier name=&quot;LayoutDirection&quot; value=&quot;LTR&quot; /&gt;;
+      &lt;qualifier name=&quot;DXFeatureLevel&quot; value=&quot;DX9&quot; /&gt;;
+      &lt;qualifier name=&quot;Configuration&quot; value=&quot;&quot; /&gt;;
+      &lt;qualifier name=&quot;AlternateForm&quot; value=&quot;&quot; /&gt;;
+      &lt;qualifier name=&quot;Platform&quot; value=&quot;UAP&quot; /&gt;;
+    &lt;/default&gt;;
+    &lt;indexer-config type=&quot;RESW&quot; convertDotsToSlashes=&quot;true&quot; /&gt;;
+    &lt;indexer-config type=&quot;RESJSON&quot; /&gt;;
+    &lt;indexer-config type=&quot;RESFILES&quot; qualifierDelimiter=&quot;.&quot; /&gt;;
+  &lt;/index&gt;;
+  &lt;index root=&quot;\&quot; startIndexAt=&quot;pri.resfiles&quot;&gt;;
+    &lt;default&gt;;
+      &lt;qualifier name=&quot;Language&quot; value=&quot;$(_PriGenDefaultLanguage)&quot; /&gt;;
+      &lt;qualifier name=&quot;Contrast&quot; value=&quot;standard&quot; /&gt;;
+      &lt;qualifier name=&quot;Scale&quot; value=&quot;$(_PriGenDefaultScale)&quot; /&gt;;
+      &lt;qualifier name=&quot;HomeRegion&quot; value=&quot;001&quot; /&gt;;
+      &lt;qualifier name=&quot;TargetSize&quot; value=&quot;256&quot; /&gt;;
+      &lt;qualifier name=&quot;LayoutDirection&quot; value=&quot;LTR&quot; /&gt;;
+      &lt;qualifier name=&quot;DXFeatureLevel&quot; value=&quot;DX9&quot; /&gt;;
+      &lt;qualifier name=&quot;Configuration&quot; value=&quot;&quot; /&gt;;
+      &lt;qualifier name=&quot;AlternateForm&quot; value=&quot;&quot; /&gt;;
+      &lt;qualifier name=&quot;Platform&quot; value=&quot;UAP&quot; /&gt;;
+    &lt;/default&gt;;
+    &lt;indexer-config type=&quot;PRI&quot; /&gt;;
+    &lt;indexer-config type=&quot;RESFILES&quot; qualifierDelimiter=&quot;.&quot; /&gt;;
+  &lt;/index&gt;;
+  &lt;index root=&quot;$(AppxSubfolderWithFilesToBeEmbedded)&quot; startIndexAt=&quot;embed.resfiles&quot;&gt;;
+    &lt;default&gt;;
+      &lt;qualifier name=&quot;Language&quot; value=&quot;$(_PriGenDefaultLanguage)&quot; /&gt;;
+      &lt;qualifier name=&quot;Contrast&quot; value=&quot;standard&quot; /&gt;;
+      &lt;qualifier name=&quot;Scale&quot; value=&quot;$(_PriGenDefaultScale)&quot; /&gt;;
+      &lt;qualifier name=&quot;HomeRegion&quot; value=&quot;001&quot; /&gt;;
+      &lt;qualifier name=&quot;TargetSize&quot; value=&quot;256&quot; /&gt;;
+      &lt;qualifier name=&quot;LayoutDirection&quot; value=&quot;LTR&quot; /&gt;;
+      &lt;qualifier name=&quot;DXFeatureLevel&quot; value=&quot;DX9&quot; /&gt;;
+      &lt;qualifier name=&quot;Configuration&quot; value=&quot;&quot; /&gt;;
+      &lt;qualifier name=&quot;AlternateForm&quot; value=&quot;&quot; /&gt;;
+      &lt;qualifier name=&quot;Platform&quot; value=&quot;UAP&quot; /&gt;;
+    &lt;/default&gt;;
+    &lt;indexer-config type=&quot;RESFILES&quot; qualifierDelimiter=&quot;.&quot; /&gt;;
+    &lt;indexer-config type=&quot;EMBEDFILES&quot; /&gt;;
+  &lt;/index&gt;;
+&lt;/resources&gt;" />
+
+    <ItemGroup>
+      <FileWrites Include="$(_PriGenConfigPath)" />
+      <FileWrites Include="$(_PriGenFilteredLayoutResfiles)" />
+      <FileWrites Include="$(_PriGenResourcesResfiles)" />
+      <FileWrites Include="$(_PriGenPriResfiles)" />
+      <FileWrites Include="$(_PriGenEmbedResfiles)" />
+      <FileWrites Include="$(ProjectPriFullPath)" />
+    </ItemGroup>
+
+    <Exec Command="&quot;$(MakePriExeFullPath)&quot; new /pr &quot;$(_PriGenStagingDir)&quot; /cf &quot;$(_PriGenConfigPath)&quot; /of &quot;$(ProjectPriFullPath)&quot; /in $(ProjectPriIndexName) /o" />
+
+    <CallTarget Targets="AfterGenerateProjectPriFile" />
+  </Target>
+
+</Project>
+

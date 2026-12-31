@@ -1,0 +1,284 @@
+<?xml version='1.0' encoding='utf-8'?>
+<BrowserUIColors name="Browser UI - Chrome themes (Light slate / Dark Chrome greys)" format="بنسق WinUI 3 (#AARRGGBB); FF = معتم">
+  <metadata>
+    <description>ألوان وثيمات تطبيق Browser UI (فاتح/داكن)، مستخرجة من مصادر التطبيق الفعلية.</description>
+    <palette>Slate / Blue-Grey (plan/gemini-code-1797768138050.xml): فاتح بشريط تبويبات #D9E0EB وAccent ‏#4B6082، وداكن بشريط تبويبات #202124 وAccent ‏#8AB4F8.</palette>
+    <source>winui3-theme/Theme.xaml — الثيم المستقل (مصدر الحقيقة المعلن)</source>
+    <source>App.xaml — نفس قاموسي Theme.xaml مدمجين بعد XamlControlsResources (دون بنود ThemeShadow التي تُسقط XamlCompiler على هذا الجهاز) + قاموس ChromeBrush* الثاني</source>
+    <source>Common/ShellColors.cs — نفس القيم للعناصر المبنية بالكود (Brushes)</source>
+    <valueFormat>كل لون XAML مكتوب #AARRGGBB (أول قيمتين = الشفافية Alpha؛ FF تعني معتمًا). الحقلان lightRgb/darkRgb هما نفس اللون بصيغة #RRGGBB الستّية.</valueFormat>
+    <syncNote>تنبيه الكود في ShellColors.cs: أبقِ App.xaml وShellColors.cs وTheme.xaml متزامنة.</syncNote>
+    <knownDiscrepancies>
+      <note>winui3-theme/README.md قديم جزئيًا: يذكر لشريط العنوان #D6DDE8 فاتحًا و#181A20 داكنًا، بينما القيم الفعلية في Theme.xaml/App.xaml/ShellColors هي #D9E0EB و#202124.</note>
+      <note>لون Omnibox الداكن: حقل شريط العنوان (ChromeOmniboxBrush) = #2D2E33 — نفس لون سطح القائمة المنسدلة (Surface) ليلتحما عند الفتح كما في كروم؛ أما ShellColors.Omnibox وOmniboxBrush (حقول وشارات داخلية) فتبقى #202124 حشوة داكنة.</note>
+      <note>MailFavoriteBrush في الداكن = #F5B93D، بينما ShellColors.StarGold ثابت في الوضعين = #E8A700.</note>
+    </knownDiscrepancies>
+  </metadata>
+  <themes>
+    <group name="Mail* and WinUI system brushes" source="winui3-theme/Theme.xaml (مدمج في App.xaml)؛ يضيف App.xaml مفاتيح ButtonBackgroundPointerOver/ButtonBackgroundPressed">
+      <group name="Semantic (Mail*)" source="Theme.xaml / App.xaml">
+        <color key="MailBackgroundBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF35363A" darkRgb="#35363A" type="SolidColorBrush" />
+        <color key="MailForegroundBrush" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" type="SolidColorBrush" />
+        <color key="MailCardBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF2D2E33" darkRgb="#2D2E33" type="SolidColorBrush" />
+        <color key="MailPrimaryBrush" light="#FF4B6082" lightRgb="#4B6082" dark="#FF8AB4F8" darkRgb="#8AB4F8" type="SolidColorBrush" />
+        <color key="MailPrimaryHoverBrush" light="#FF53627A" lightRgb="#53627A" dark="#FFA8C7FA" darkRgb="#A8C7FA" type="SolidColorBrush" />
+        <color key="MailPrimaryPressedBrush" light="#FF3E526F" lightRgb="#3E526F" dark="#FF669DF6" darkRgb="#669DF6" type="SolidColorBrush" />
+        <color key="MailPrimaryForegroundBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="MailSecondaryBrush" light="#FFF1F4F9" lightRgb="#F1F4F9" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="MailMutedBrush" light="#FFF1F4F9" lightRgb="#F1F4F9" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="MailMutedForegroundBrush" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" type="SolidColorBrush" />
+        <color key="MailSubtleBrush" light="#FF8A99B0" lightRgb="#8A99B0" dark="#FF80868B" darkRgb="#80868B" type="SolidColorBrush" />
+        <color key="MailAccentBrush" light="#FFDEE7F3" lightRgb="#DEE7F3" dark="#FF303134" darkRgb="#303134" type="SolidColorBrush" />
+        <color key="MailDestructiveBrush" light="#FFD03830" lightRgb="#D03830" dark="#FFE86D60" darkRgb="#E86D60" type="SolidColorBrush" />
+        <color key="MailDestructiveSoftBrush" light="#FFFFE5E1" lightRgb="#FFE5E1" dark="#FF462622" darkRgb="#462622" type="SolidColorBrush" />
+        <color key="MailBorderBrush" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+        <color key="MailFieldBorderBrush" light="#FFA9BACD" lightRgb="#A9BACD" dark="#FF5F6368" darkRgb="#5F6368" type="SolidColorBrush" />
+        <color key="MailFieldBorderHoverBrush" light="#FF8496AF" lightRgb="#8496AF" dark="#FF80868B" darkRgb="#80868B" type="SolidColorBrush" />
+        <color key="MailFieldFocusBrush" light="#FF4B6082" lightRgb="#4B6082" dark="#FF8AB4F8" darkRgb="#8AB4F8" type="SolidColorBrush" />
+        <color key="MailFieldBackgroundBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="MailSidebarBrush" light="#FFF8FAFC" lightRgb="#F8FAFC" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="MailSuccessBrush" light="#FF148D61" lightRgb="#148D61" dark="#FF53BC8D" darkRgb="#53BC8D" type="SolidColorBrush" />
+        <color key="MailWarningBrush" light="#FFE1901F" lightRgb="#E1901F" dark="#FFF3A949" darkRgb="#F3A949" type="SolidColorBrush" />
+        <color key="MailWarningInkBrush" light="#FFA45E00" lightRgb="#A45E00" dark="#FFF1BD73" darkRgb="#F1BD73" type="SolidColorBrush" />
+        <color key="MailWarningInkHoverBrush" light="#FF8A4700" lightRgb="#8A4700" dark="#FFFED48D" darkRgb="#FED48D" type="SolidColorBrush" />
+        <color key="MailWarningSoftBrush" light="#FFFEF3E2" lightRgb="#FEF3E2" dark="#FF3B2A12" darkRgb="#3B2A12" type="SolidColorBrush" />
+        <color key="MailWarningBorderBrush" light="#FFF3DBA9" lightRgb="#F3DBA9" dark="#FF5C4622" darkRgb="#5C4622" type="SolidColorBrush" />
+        <color key="MailDangerInkBrush" light="#FFB52524" lightRgb="#B52524" dark="#FFFFA59D" darkRgb="#FFA59D" type="SolidColorBrush" />
+        <color key="MailDangerSoftBrush" light="#FFFFEFEE" lightRgb="#FFEFEE" dark="#FF442321" darkRgb="#442321" type="SolidColorBrush" />
+        <color key="MailDangerBorderBrush" light="#FFF8D4D1" lightRgb="#F8D4D1" dark="#FF673D3A" darkRgb="#673D3A" type="SolidColorBrush" />
+        <color key="MailLinkBrush" light="#FF2F5AA3" lightRgb="#2F5AA3" dark="#FF8AB4F8" darkRgb="#8AB4F8" type="SolidColorBrush" />
+        <color key="MailLinkHoverBrush" light="#FF244A87" lightRgb="#244A87" dark="#FFA8C7FA" darkRgb="#A8C7FA" type="SolidColorBrush" />
+        <color key="MailProofreadBrush" light="#FF2F5AA3" lightRgb="#2F5AA3" dark="#FF8AB4F8" darkRgb="#8AB4F8" type="SolidColorBrush" />
+        <color key="MailOverlayBrush" light="#470D141F" lightRgb="#0D141F" dark="#9E202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="MailSelectionBrush" light="#FFE1EAF6" lightRgb="#E1EAF6" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+        <color key="MailBrandSoftBrush" light="#FFD3DEEE" lightRgb="#D3DEEE" dark="#FF4A4C4F" darkRgb="#4A4C4F" type="SolidColorBrush" />
+        <color key="MailFavoriteBrush" light="#FFE8A700" lightRgb="#E8A700" dark="#FFF5B93D" darkRgb="#F5B93D" type="SolidColorBrush" />
+        <color key="MailTitleBarBrush" light="#FFD9E0EB" lightRgb="#D9E0EB" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="MailTitleBarForegroundBrush" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" type="SolidColorBrush" />
+        <color key="MailTitleBarHoverBrush" light="#FFC4CEDD" lightRgb="#C4CEDD" dark="#FF303134" darkRgb="#303134" type="SolidColorBrush" />
+        <color key="MailTitleBarCloseHoverBrush" light="#FFE7000F" lightRgb="#E7000F" dark="#FFE7000F" darkRgb="#E7000F" type="SolidColorBrush" />
+      </group>
+      <group name="Avatars" source="Theme.xaml / App.xaml">
+        <color key="MailAvatarPeachBrush" light="#FFFFE2CF" lightRgb="#FFE2CF" dark="#FF4A2E1C" darkRgb="#4A2E1C" type="SolidColorBrush" />
+        <color key="MailAvatarPeachInkBrush" light="#FFA35228" lightRgb="#A35228" dark="#FFFFB480" darkRgb="#FFB480" type="SolidColorBrush" />
+        <color key="MailAvatarBlueBrush" light="#FFD7EBFE" lightRgb="#D7EBFE" dark="#FF213546" darkRgb="#213546" type="SolidColorBrush" />
+        <color key="MailAvatarBlueInkBrush" light="#FF0B6AAC" lightRgb="#0B6AAC" dark="#FF91CEFF" darkRgb="#91CEFF" type="SolidColorBrush" />
+        <color key="MailAvatarRoseBrush" light="#FFFFE1E3" lightRgb="#FFE1E3" dark="#FF482D2F" darkRgb="#482D2F" type="SolidColorBrush" />
+        <color key="MailAvatarRoseInkBrush" light="#FFB04D59" lightRgb="#B04D59" dark="#FFFFB0B6" darkRgb="#FFB0B6" type="SolidColorBrush" />
+        <color key="MailAvatarLilacBrush" light="#FFEBE6F8" lightRgb="#EBE6F8" dark="#FF352F42" darkRgb="#352F42" type="SolidColorBrush" />
+        <color key="MailAvatarLilacInkBrush" light="#FF7357A4" lightRgb="#7357A4" dark="#FFCFBBFA" darkRgb="#CFBBFA" type="SolidColorBrush" />
+      </group>
+      <group name="Provider marks" source="Theme.xaml / App.xaml">
+        <color key="MailProviderRedBrush" light="#FFE63935" lightRgb="#E63935" dark="#FFF45A51" darkRgb="#F45A51" type="SolidColorBrush" />
+        <color key="MailProviderBlueBrush" light="#FF0074D9" lightRgb="#0074D9" dark="#FF2C8AEC" darkRgb="#2C8AEC" type="SolidColorBrush" />
+        <color key="MailProviderBlueLightBrush" light="#FF3CA9E5" lightRgb="#3CA9E5" dark="#FF5AB9F0" darkRgb="#5AB9F0" type="SolidColorBrush" />
+        <color key="MailProviderGreenBrush" light="#FF33A955" lightRgb="#33A955" dark="#FF53BB6B" darkRgb="#53BB6B" type="SolidColorBrush" />
+        <color key="MailProviderYellowBrush" light="#FFF6B900" lightRgb="#F6B900" dark="#FFFAC131" darkRgb="#FAC131" type="SolidColorBrush" />
+      </group>
+      <group name="WinUI system brushes overridden" source="Theme.xaml / App.xaml">
+        <color key="ApplicationPageBackgroundThemeBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF35363A" darkRgb="#35363A" type="SolidColorBrush" />
+        <color key="TextFillColorPrimaryBrush" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" type="SolidColorBrush" />
+        <color key="TextFillColorSecondaryBrush" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" type="SolidColorBrush" />
+        <color key="TextFillColorTertiaryBrush" light="#FF8A99B0" lightRgb="#8A99B0" dark="#FF80868B" darkRgb="#80868B" type="SolidColorBrush" />
+        <color key="TextFillColorDisabledBrush" light="#FF8A99B0" lightRgb="#8A99B0" dark="#FF80868B" darkRgb="#80868B" type="SolidColorBrush" />
+        <color key="TextFillColorInversePrimaryBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF35363A" darkRgb="#35363A" type="SolidColorBrush" />
+        <color key="AccentFillColorDefaultBrush" light="#FF4B6082" lightRgb="#4B6082" dark="#FF8AB4F8" darkRgb="#8AB4F8" type="SolidColorBrush" />
+        <color key="AccentFillColorSecondaryBrush" light="#FF5B6F8F" lightRgb="#5B6F8F" dark="#FFA8C7FA" darkRgb="#A8C7FA" type="SolidColorBrush" />
+        <color key="AccentFillColorTertiaryBrush" light="#FF7188AB" lightRgb="#7188AB" dark="#FF669DF6" darkRgb="#669DF6" type="SolidColorBrush" />
+        <color key="AccentFillColorDisabledBrush" light="#FFA9BACD" lightRgb="#A9BACD" dark="#FF5F6368" darkRgb="#5F6368" type="SolidColorBrush" />
+        <color key="TextOnAccentFillColorPrimaryBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="TextOnAccentFillColorSecondaryBrush" light="#B3FFFFFF" lightRgb="#FFFFFF" dark="#B3202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="TextOnAccentFillColorDisabledBrush" light="#FF8A99B0" lightRgb="#8A99B0" dark="#FF80868B" darkRgb="#80868B" type="SolidColorBrush" />
+        <color key="ControlFillColorDefaultBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="ControlFillColorSecondaryBrush" light="#FFF1F4F9" lightRgb="#F1F4F9" dark="#FF2D2E33" darkRgb="#2D2E33" type="SolidColorBrush" />
+        <color key="ControlFillColorTertiaryBrush" light="#FFF8FAFC" lightRgb="#F8FAFC" dark="#FF2D2E33" darkRgb="#2D2E33" type="SolidColorBrush" />
+        <color key="ControlFillColorDisabledBrush" light="#FFF1F4F9" lightRgb="#F1F4F9" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="ControlStrokeColorDefaultBrush" light="#FFA9BACD" lightRgb="#A9BACD" dark="#FF5F6368" darkRgb="#5F6368" type="SolidColorBrush" />
+        <color key="ControlStrokeColorSecondaryBrush" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+        <color key="ControlStrokeColorDisabledBrush" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+        <color key="CardBackgroundFillColorDefaultBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF2D2E33" darkRgb="#2D2E33" type="SolidColorBrush" />
+        <color key="CardBackgroundFillColorSecondaryBrush" light="#FFF8FAFC" lightRgb="#F8FAFC" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="CardStrokeColorDefaultBrush" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+        <color key="CardStrokeColorSecondaryBrush" light="#FFA9BACD" lightRgb="#A9BACD" dark="#FF5F6368" darkRgb="#5F6368" type="SolidColorBrush" />
+        <color key="DividerStrokeColorDefaultBrush" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+        <color key="DividerStrokeColorSecondaryBrush" light="#FFA9BACD" lightRgb="#A9BACD" dark="#FF5F6368" darkRgb="#5F6368" type="SolidColorBrush" />
+        <color key="SolidBackgroundFillColorBaseBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF35363A" darkRgb="#35363A" type="SolidColorBrush" />
+        <color key="SolidBackgroundFillColorSecondaryBrush" light="#FFF8FAFC" lightRgb="#F8FAFC" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="SolidBackgroundFillColorTertiaryBrush" light="#FFF1F4F9" lightRgb="#F1F4F9" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="SolidBackgroundFillColorQuarternaryBrush" light="#FFF1F4F9" lightRgb="#F1F4F9" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="LayerFillColorDefaultBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF2D2E33" darkRgb="#2D2E33" type="SolidColorBrush" />
+        <color key="LayerFillColorAltBrush" light="#FFF4F6FA" lightRgb="#F4F6FA" dark="#FF35363A" darkRgb="#35363A" type="SolidColorBrush" />
+        <color key="SubtleFillColorSecondaryBrush" light="#FFF1F4F9" lightRgb="#F1F4F9" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="SubtleFillColorTertiaryBrush" light="#FFDEE7F3" lightRgb="#DEE7F3" dark="#FF303134" darkRgb="#303134" type="SolidColorBrush" />
+        <color key="SmokeFillColorDefaultBrush" light="#470D141F" lightRgb="#0D141F" dark="#9E202124" darkRgb="#202124" type="SolidColorBrush" />
+        <color key="HyperlinkButtonForegroundBrush" light="#FF2F5AA3" lightRgb="#2F5AA3" dark="#FF8AB4F8" darkRgb="#8AB4F8" type="SolidColorBrush" />
+        <color key="FocusStrokeColorOuterBrush" light="#FF4B6082" lightRgb="#4B6082" dark="#FF8AB4F8" darkRgb="#8AB4F8" type="SolidColorBrush" />
+        <color key="FocusStrokeColorInnerBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF35363A" darkRgb="#35363A" type="SolidColorBrush" />
+        <color key="ButtonBackgroundPointerOver" light="#FFE2E9F2" lightRgb="#E2E9F2" dark="#FF303134" darkRgb="#303134" type="SolidColorBrush" />
+        <color key="ButtonBackgroundPressed" light="#FFCFDBE9" lightRgb="#CFDBE9" dark="#FF4A4C4F" darkRgb="#4A4C4F" type="SolidColorBrush" />
+      </group>
+    </group>
+    <group name="App Chrome* brushes" source="App.xaml — قاموس ThemeDictionaries الثاني">
+      <color key="ChromeBrush" light="#FFF4F6FA" lightRgb="#F4F6FA" dark="#FF35363A" darkRgb="#35363A" type="SolidColorBrush" />
+      <color key="HeaderBrush" light="#FFD9E0EB" lightRgb="#D9E0EB" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+      <color key="SurfaceBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF2D2E33" darkRgb="#2D2E33" type="SolidColorBrush" />
+      <color key="InkBrush" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" type="SolidColorBrush" />
+      <color key="StrongTextBrush" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" type="SolidColorBrush" />
+      <color key="MidTextBrush" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" type="SolidColorBrush" />
+      <color key="SoftTextBrush" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" type="SolidColorBrush" />
+      <color key="MutedBrush" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" type="SolidColorBrush" />
+      <color key="FaintBrush" light="#FF8A99B0" lightRgb="#8A99B0" dark="#FF80868B" darkRgb="#80868B" type="SolidColorBrush" />
+      <color key="LineBrush" light="#FFA9BACD" lightRgb="#A9BACD" dark="#FF5F6368" darkRgb="#5F6368" type="SolidColorBrush" />
+      <color key="LineSoftBrush" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+      <color key="DividerBrush" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+      <color key="HeaderLineBrush" light="#FFB4C3D8" lightRgb="#B4C3D8" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+      <color key="OmniboxBrush" light="#FFEDF1F7" lightRgb="#EDF1F7" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+      <color key="HoverBrush" light="#FFE2E9F2" lightRgb="#E2E9F2" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+      <color key="HoverStrongBrush" light="#FFCFDBE9" lightRgb="#CFDBE9" dark="#FF4A4C4F" darkRgb="#4A4C4F" type="SolidColorBrush" />
+      <color key="ButtonBackgroundPointerOver" light="#FFE2E9F2" lightRgb="#E2E9F2" dark="#FF303134" darkRgb="#303134" type="SolidColorBrush" />
+      <color key="ButtonBackgroundPressed" light="#FFCFDBE9" lightRgb="#CFDBE9" dark="#FF4A4C4F" darkRgb="#4A4C4F" type="SolidColorBrush" />
+      <color key="WarnBgBrush" light="#FFFEF3E2" lightRgb="#FEF3E2" dark="#FF3B2A12" darkRgb="#3B2A12" type="SolidColorBrush" />
+      <color key="WarnLineBrush" light="#FFF3DBA9" lightRgb="#F3DBA9" dark="#FF5C4622" darkRgb="#5C4622" type="SolidColorBrush" />
+      <color key="WarnTextBrush" light="#FFA45E00" lightRgb="#A45E00" dark="#FFF1BD73" darkRgb="#F1BD73" type="SolidColorBrush" />
+      <color key="AccentBrush" light="#FF4B6082" lightRgb="#4B6082" dark="#FF8AB4F8" darkRgb="#8AB4F8" type="SolidColorBrush" />
+      <color key="ChromeTextColor" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" type="Color" />
+      <color key="ChromeTextMutedColor" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" type="Color" />
+      <color key="ChromePanelBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF35363A" darkRgb="#35363A" type="SolidColorBrush" />
+      <color key="ChromeTabHoverBrush" light="#FFC4CEDD" lightRgb="#C4CEDD" dark="#FF303134" darkRgb="#303134" type="SolidColorBrush" />
+      <color key="ChromeBgBrush" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF35363A" darkRgb="#35363A" type="SolidColorBrush" />
+      <color key="ChromeSurfaceBrush" light="#FFF1F4F9" lightRgb="#F1F4F9" dark="#FF202124" darkRgb="#202124" type="SolidColorBrush" />
+      <color key="ChromeOmniboxBrush" light="#FFEDF1F7" lightRgb="#EDF1F7" dark="#FF2D2E33" darkRgb="#2D2E33" type="SolidColorBrush" />
+      <color key="ChromeBorderBrush" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" type="SolidColorBrush" />
+      <color key="ChromeTextBrush" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" type="SolidColorBrush" />
+      <color key="ChromeTextMutedBrush" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" type="SolidColorBrush" />
+      <color key="ChromeAccentBrush" light="#FF4B6082" lightRgb="#4B6082" dark="#FF8AB4F8" darkRgb="#8AB4F8" type="SolidColorBrush" />
+    </group>
+    <group name="ShellColors.cs tokens" source="Common/ShellColors.cs — خصائص SolidColorBrush للعناصر المبنية بالكود">
+      <color key="Chrome" light="#FFF4F6FA" lightRgb="#F4F6FA" dark="#FF35363A" darkRgb="#35363A" property="ShellColors.Chrome" />
+      <color key="Header" light="#FFD9E0EB" lightRgb="#D9E0EB" dark="#FF202124" darkRgb="#202124" property="ShellColors.Header" />
+      <color key="Toolbar" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF35363A" darkRgb="#35363A" property="ShellColors.Toolbar" />
+      <color key="TabHover" light="#FFC4CEDD" lightRgb="#C4CEDD" dark="#FF303134" darkRgb="#303134" property="ShellColors.TabHover" />
+      <color key="TitleBarForeground" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" property="ShellColors.TitleBarForeground" />
+      <color key="Surface" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF2D2E33" darkRgb="#2D2E33" property="ShellColors.Surface" />
+      <color key="Ink" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" property="ShellColors.Ink" />
+      <color key="StrongText" light="#FF1E242D" lightRgb="#1E242D" dark="#FFE8EAED" darkRgb="#E8EAED" property="ShellColors.StrongText" />
+      <color key="MidText" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" property="ShellColors.MidText" />
+      <color key="SoftText" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" property="ShellColors.SoftText" />
+      <color key="Muted" light="#FF5A6577" lightRgb="#5A6577" dark="#FF9AA0A6" darkRgb="#9AA0A6" property="ShellColors.Muted" />
+      <color key="Faint" light="#FF8A99B0" lightRgb="#8A99B0" dark="#FF80868B" darkRgb="#80868B" property="ShellColors.Faint" />
+      <color key="Line" light="#FFA9BACD" lightRgb="#A9BACD" dark="#FF5F6368" darkRgb="#5F6368" property="ShellColors.Line" />
+      <color key="LineSoft" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" property="ShellColors.LineSoft" />
+      <color key="Divider" light="#FFCBD5E1" lightRgb="#CBD5E1" dark="#FF3C4043" darkRgb="#3C4043" property="ShellColors.Divider" />
+      <color key="HeaderLine" light="#FFB4C3D8" lightRgb="#B4C3D8" dark="#FF3C4043" darkRgb="#3C4043" property="ShellColors.HeaderLine" />
+      <color key="Omnibox" light="#FFEDF1F7" lightRgb="#EDF1F7" dark="#FF202124" darkRgb="#202124" property="ShellColors.Omnibox" />
+      <color key="Hover" light="#FFE2E9F2" lightRgb="#E2E9F2" dark="#FF3C4043" darkRgb="#3C4043" property="ShellColors.Hover" />
+      <color key="HoverStrong" light="#FFCFDBE9" lightRgb="#CFDBE9" dark="#FF4A4C4F" darkRgb="#4A4C4F" property="ShellColors.HoverStrong" />
+      <color key="Accent" light="#FF4B6082" lightRgb="#4B6082" dark="#FF8AB4F8" darkRgb="#8AB4F8" property="ShellColors.Accent" />
+      <color key="AccentHover" light="#FF53627A" lightRgb="#53627A" dark="#FFA8C7FA" darkRgb="#A8C7FA" property="ShellColors.AccentHover" />
+      <color key="OnAccent" light="#FFFFFFFF" lightRgb="#FFFFFF" dark="#FF202124" darkRgb="#202124" property="ShellColors.OnAccent" />
+      <color key="Danger" light="#FFD03830" lightRgb="#D03830" dark="#FFE86D60" darkRgb="#E86D60" property="ShellColors.Danger" />
+      <color key="WarnBg" light="#FFFEF3E2" lightRgb="#FEF3E2" dark="#FF3B2A12" darkRgb="#3B2A12" property="ShellColors.WarnBg" />
+      <color key="WarnLine" light="#FFF3DBA9" lightRgb="#F3DBA9" dark="#FF5C4622" darkRgb="#5C4622" property="ShellColors.WarnLine" />
+      <color key="WarnText" light="#FFA45E00" lightRgb="#A45E00" dark="#FFF1BD73" darkRgb="#F1BD73" property="ShellColors.WarnText" />
+      <color key="StarGold" value="#FFE8A700" rgb="#E8A700" property="ShellColors.StarGold" appliesTo="both" />
+      <color key="White" value="#FFFFFFFF" rgb="#FFFFFF" property="ShellColors.White" appliesTo="both" />
+    </group>
+  </themes>
+  <sharedColors description="ألوان ثابتة لا تتغير بين الفاتح والداكن">
+    <color key="MailTitleBarCloseHoverBrush" value="#FFE7000F" rgb="#E7000F" usage="زر إغلاق شريط العنوان عند المرور عليه (.titlebar-close:hover)؛ ويُستخدم في الكود بنفس #E7000F في MainWindow.xaml.cs وDownloadModal.cs" />
+    <color key="ShellColors.StarGold" value="#FFE8A700" rgb="#E8A700" usage="نجمة المفضلة (كلا الوضعين)" />
+    <color key="ShellColors.White" value="#FFFFFFFF" rgb="#FFFFFF" />
+    <color key="ShellColors.Transparent" value="#00000000" rgb="#000000" usage="شفاف تمامًا" />
+    <color key="DefaultAccountColor / ParseColor fallback" value="#FF5B3DF5" rgb="#5B3DF5" usage="قيمة Account.Color الافتراضية ولون احتياطي عند أي Hex غير صالح (ShellColors.ParseColor, Models.cs, PagesController, OverlaysController)" />
+  </sharedColors>
+  <sharedTokens source="winui3-theme/Theme.xaml — قسم Shared (المظلات والخطوط والظلال)؛ بندا الظل موجودان في ملف المجلد فقط ومحذوفان من نسخة App.xaml المدمجة">
+    <token key="MailFontBody" type="FontFamily" value="DM Sans" />
+    <token key="MailFontDisplay" type="FontFamily" value="Manrope" />
+    <token key="MailRadiusSm" type="CornerRadius" value="4" />
+    <token key="MailRadiusMd" type="CornerRadius" value="6" />
+    <token key="MailRadiusLg" type="CornerRadius" value="8" />
+    <token key="MailRadiusXl" type="CornerRadius" value="8" />
+    <token key="MailRadiusField" type="CornerRadius" value="10" />
+    <token key="MailRadiusPopover" type="CornerRadius" value="16" />
+    <token key="MailFieldBorderThickness" type="Thickness" value="1.3" />
+    <token key="MailShadowSubtle" type="ThemeShadow" BlurRadius="4" OffsetY="1" />
+    <token key="MailShadowFloat" type="ThemeShadow" BlurRadius="70" OffsetY="18" />
+  </sharedTokens>
+  <gradients>
+    <gradient name="AccountHomeGradient" source="Common/ShellColors.cs (AccountHomeGradient)" theme="Light">
+      <stop offset="0" value="#FFFFFFFF" rgb="#FFFFFF" />
+      <stop offset="0.38" value="#FFFFFFFF" rgb="#FFFFFF" />
+      <stop offset="0.7" value="#FFFFFFFF" rgb="#FFFFFF" />
+    </gradient>
+    <gradient name="AccountHomeGradient" source="Common/ShellColors.cs (AccountHomeGradient)" theme="Dark" note="لون مسطّح فعليًا بلا تدرج: أبيض فاتحًا و#35363A (Toolbar) داكنًا">
+      <stop offset="0" value="#FF35363A" rgb="#35363A" />
+      <stop offset="0.38" value="#FF35363A" rgb="#35363A" />
+      <stop offset="0.75" value="#FF35363A" rgb="#35363A" />
+    </gradient>
+    <gradient name="HeaderIconGradient" source="Common/ShellColors.cs (HeaderIconGradient)" theme="Light">
+      <stop offset="0" value="#FF4B6082" rgb="#4B6082" />
+    </gradient>
+    <gradient name="HeaderIconGradient" source="Common/ShellColors.cs (HeaderIconGradient)" theme="Dark" note="بلاطة مسطّحة لأيقونة الهيدر">
+      <stop offset="0" value="#FF4A4C4F" rgb="#4A4C4F" />
+    </gradient>
+    <gradient name="CardGradient" source="Common/ShellColors.cs (CardGradient)" direction="قطري (0,0) إلى (1,1)" note="يُبنى من لون الحساب: الوقفة الثانية = مزج لون الحساب مع الأبيض بنسبة 55%">
+      <stop offset="0" value="accountColor (ديناميكي)" />
+      <stop offset="1" value="Tint(accountColor, 55% white)" />
+    </gradient>
+    <gradient name="OfflineSkyGradient" source="Controllers/OfflinePage.cs (BuildOfflineScene)" direction="عمودي (0.5,0) إلى (0.5,1)">
+      <stop offset="0" value="#FF0E1830" rgb="#0E1830" />
+      <stop offset="0.5" value="#FF22365A" rgb="#22365A" />
+      <stop offset="0.8" value="#FF7A5C3D" rgb="#7A5C3D" />
+      <stop offset="1" value="#FFD99A55" rgb="#D99A55" />
+    </gradient>
+  </gradients>
+  <accountColors source="Controllers/OverlaysController.cs (account color presets) + Services/AppStore.cs (demo accounts) + Models (default)">
+    <color key="Personal (demo a1)" value="#FF6D4AFF" rgb="#6D4AFF" usage="لون هوية الحساب (أفاتار/بطاقة/زر هيدر)" />
+    <color key="Client Atlas (demo a2)" value="#FF0E9F8E" rgb="#0E9F8E" usage="لون هوية الحساب (أفاتار/بطاقة/زر هيدر)" />
+    <color key="Side Projects (demo a3)" value="#FFF2711C" rgb="#F2711C" usage="لون هوية الحساب (أفاتار/بطاقة/زر هيدر)" />
+    <color key="Studio (demo a4)" value="#FFE5457A" rgb="#E5457A" usage="لون هوية الحساب (أفاتار/بطاقة/زر هيدر)" />
+    <color key="Archive (demo a5)" value="#FF2F7DE1" rgb="#2F7DE1" usage="لون هوية الحساب (أفاتار/بطاقة/زر هيدر)" />
+    <color key="Default / fallback" value="#FF5B3DF5" rgb="#5B3DF5" usage="لون هوية الحساب (أفاتار/بطاقة/زر هيدر)" />
+  </accountColors>
+  <serviceColors source="Services/ServiceCatalog.cs">
+    <color key="Cloudflare" value="#FFF38020" rgb="#F38020" />
+    <color key="Supabase" value="#FF2FB27A" rgb="#2FB27A" />
+    <color key="Vercel" value="#FF202124" rgb="#202124" />
+    <color key="Firebase" value="#FFF5A200" rgb="#F5A200" />
+    <color key="Gemini" value="#FF4B7BEC" rgb="#4B7BEC" />
+    <color key="GitHub (service tile)" value="#FF2B3137" rgb="#2B3137" />
+    <color key="Other" value="#FF7A7B88" rgb="#7A7B88" />
+    <color key="QuickLink: Gmail" value="#FFEA4335" rgb="#EA4335" />
+    <color key="QuickLink: YouTube" value="#FFD92323" rgb="#D92323" />
+    <color key="QuickLink: GitHub" value="#FF24292F" rgb="#24292F" />
+    <color key="QuickLink: Drive" value="#FF188038" rgb="#188038" />
+    <color key="QuickLink: WhatsApp" value="#FF25D366" rgb="#25D366" />
+    <color key="QuickLink: X" value="#FF14171A" rgb="#14171A" />
+  </serviceColors>
+  <miscHardcodedColors source="قيم Hex ثابتة في Controllers/Common (عدا ShellColors.cs) — مستخرجة بمسح كل ملفات .cs">
+    <color key="FaviconDarkBacking" value="#FF202124" rgb="#202124" usage="خلفية داكنة لبلاطات الفافيكون حتى لا تختفي الصور الفاتحة (WorkspaceController, PagesController, Common/UiFactory)" />
+    <color key="TabPreviewCloseButtonBackground" value="#99000000" rgb="#000000" usage="خلفية زر إغلاق معاينة التبويب (أسود بشفافية 60%)" />
+    <color key="PermissionPromptCardBackground" value="#FF2D2E33" rgb="#2D2E33" usage="بطاقة مطالبة الإذن OverlaysController.AskPermissionAsync (نفس الوضعين)" />
+    <color key="PermissionPromptCheckboxText" value="#FFE8EAED" rgb="#E8EAED" usage="نص خيار &quot;تذكّر هذا الاختيار&quot; في مطالبة الإذن" />
+    <color key="PermissionPromptBlockButtonBackground" value="#FFFFFFFF" rgb="#FFFFFF" usage="أبيض بشفافية عنصر 0.12 (Opacity=0.12)" />
+    <color key="AddAccountCardBorder" light="#FFBFC1CC" lightRgb="#BFC1CC" dark="#FF55565F" darkRgb="#55565F" usage="حدّ بطاقة &quot;Add account&quot; في Manage (PagesController)" />
+    <color key="WrongAccountSwitchButton" light="#FF7A5B00" lightRgb="#7A5B00" dark="#FF8A6D1F" darkRgb="#8A6D1F" usage="زر &quot;Switch account&quot; في بانر تحذير الحساب الخاطئ" />
+    <color key="ValidationErrorBorder" value="#FFB3261E" rgb="#B3261E" usage="حدّ الحقول غير الصالحة في النماذج (OverlaysController)" />
+    <color key="TitleBarCloseHover (code)" value="#FFE7000F" rgb="#E7000F" usage="hover زر الإغلاق في DownloadModal بدلالة لون الثيم نفسه" />
+    <offlineScenePalette source="Controllers/OfflinePage.cs">
+      <color key="SignalRingStroke" value="#FFF3E2B8" rgb="#F3E2B8" />
+      <color key="SignalDot" value="#FFFFC46B" rgb="#FFC46B" />
+      <color key="MountainFar" value="#FF2E435F" rgb="#2E435F" />
+      <color key="MountainNear" value="#FF16222F" rgb="#16222F" />
+      <color key="CaveRim" value="#FF31435C" rgb="#31435C" />
+      <color key="CaveMouth" value="#FF0A101D" rgb="#0A101D" />
+      <color key="TorchGlowOuter" value="#FFE8A43C" rgb="#E8A43C" />
+      <color key="TorchGlowInner" value="#FFFFCE7A" rgb="#FFCE7A" />
+      <color key="TorchFlameOuter" value="#FFFFB84D" rgb="#FFB84D" />
+      <color key="TorchFlameInner" value="#FFFFE9B0" rgb="#FFE9B0" />
+      <color key="Footprints" value="#FF2C405C" rgb="#2C405C" />
+      <color key="GroundStones" value="#FF22344C" rgb="#22344C" />
+      <color key="Stars" value="#FFFFFFFF" rgb="#FFFFFF" />
+    </offlineScenePalette>
+  </miscHardcodedColors>
+</BrowserUIColors>

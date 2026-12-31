@@ -1,0 +1,9 @@
+Windows Registry Editor Version 5.00
+
+; Browser UI - remove the .wbpage file type (current user only)
+
+[-HKEY_CURRENT_USER\Software\Classes\.wbpage]
+
+[-HKEY_CURRENT_USER\Software\Classes\BrowserUI.WebPage]
+
+[-HKEY_CURRENT_USER\Software\Classes\Applications\BrowserUI.exe]

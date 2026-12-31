@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="BrowserUI.Controllers.TextNavigate.ChromeNavigationBar"
+    KeyboardAcceleratorPlacementMode="Hidden"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:BrowserUI.Common"
+    xmlns:materialIcons="using:Material.Icons.WinUI3">
+
+    <!-- اختصارات لوحة المفاتيح: Ctrl+L / Alt+D / F6 للتركيز على شريط العنوان -->
+    <UserControl.KeyboardAccelerators>
+        <KeyboardAccelerator Key="L" Modifiers="Control" Invoked="FocusOmnibox_Invoked" />
+        <KeyboardAccelerator Key="D" Modifiers="Menu" Invoked="FocusOmnibox_Invoked" />
+        <KeyboardAccelerator Key="F6" Invoked="FocusOmnibox_Invoked" />
+    </UserControl.KeyboardAccelerators>
+
+    <UserControl.Resources>
+
+        <!-- زر دائري شفاف مثل أزرار كروم (يعمل على أي خلفية في الثيمين) -->
+        <Style x:Key="ChromeIconButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{ThemeResource ChromeTextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid
+                            x:Name="RootGrid"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Overlay.Opacity" Value="0.10" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Overlay.Opacity" Value="0.18" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter Target="RootGrid.Opacity" Value="0.4" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <Border
+                                x:Name="Overlay"
+                                Background="{ThemeResource ChromeTextBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0" />
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <!-- يتوارث الاتجاه من الجذر (RTL في العربية، LTR في الإنجليزية) -->
+    <!-- غلاف خارجي حتى يمتد الفاصل السفلي بعرض الشريط كاملًا دون تأثره بالأعمدة -->
+    <Grid>
+    <Grid
+        x:Name="RootGrid"
+        Height="44"
+        Padding="8,0"
+        Background="{ThemeResource ChromePanelBrush}"
+        ColumnSpacing="2">
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- رجوع -->
+        <Button
+            x:Name="BackButton"
+            Grid.Column="0"
+            Click="Back_Click"
+            AutomationProperties.Name="Back"
+            IsEnabled="False"
+            Style="{StaticResource ChromeIconButtonStyle}"
+            ToolTipService.ToolTip="Back (Alt+Left)">
+            <materialIcons:MaterialIcon x:Name="BackGlyph" Kind="ArrowLeft" FontSize="20" IsHitTestVisible="False" />
+        </Button>
+
+        <!-- أمام -->
+        <Button
+            x:Name="ForwardButton"
+            Grid.Column="1"
+            Click="Forward_Click"
+            AutomationProperties.Name="Forward"
+            IsEnabled="False"
+            Style="{StaticResource ChromeIconButtonStyle}"
+            ToolTipService.ToolTip="Forward (Alt+Right)">
+            <materialIcons:MaterialIcon x:Name="ForwardGlyph" Kind="ArrowRight" FontSize="20" IsHitTestVisible="False" />
+        </Button>
+
+        <!-- إعادة التحميل / إيقاف -->
+        <Button
+            x:Name="ReloadButton"
+            Grid.Column="2"
+            Click="Reload_Click"
+            AutomationProperties.Name="Reload"
+            Style="{StaticResource ChromeIconButtonStyle}"
+            ToolTipService.ToolTip="Reload (Ctrl+R)">
+            <materialIcons:MaterialIcon x:Name="ReloadGlyph" Kind="Refresh" FontSize="20" IsHitTestVisible="False" />
+        </Button>
+
+        <!-- ===== شريط العنوان (Omnibox) ===== -->
+        <Grid
+            x:Name="OmniboxHost"
+            Grid.Column="3"
+            Height="34"
+            Margin="8,0,6,0"
+            VerticalAlignment="Center">
+
+            <!-- Chrome omnibox: borderless pill inset in the toolbar -->
+            <Border
+                CornerRadius="17"
+                Background="{ThemeResource ChromeOmniboxBrush}" />
+
+            <Grid Padding="4,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- أيقونة الموقع (favicon) أو أيقونة بحث افتراضية -->
+                <Button
+                    x:Name="SiteInfoButton"
+                    Grid.Column="0"
+                    Width="28"
+                    Height="28"
+                    CornerRadius="14"
+                    Click="SiteInfo_Click"
+                    AutomationProperties.Name="Site information"
+                    Style="{StaticResource ChromeIconButtonStyle}"
+                    ToolTipService.ToolTip="Site information">
+                    <Grid>
+                        <materialIcons:MaterialIcon
+                            x:Name="SiteGlyph"
+                            Kind="Magnify"
+                            FontSize="18"
+                            Foreground="{ThemeResource ChromeTextMutedBrush}"
+                            IsHitTestVisible="False" />
+                        <Image
+                            x:Name="SiteImage"
+                            Width="18"
+                            Height="18"
+                            Visibility="Collapsed" />
+                    </Grid>
+                </Button>
+
+                <!-- حقل النص بدون أي حدود افتراضية (AppTextBox: المكوّن الأساسي الموحّد للتطبيق) -->
+                <common:AppTextBox
+                    x:Name="OmniboxBox"
+                    Grid.Column="1"
+                    MinHeight="0"
+                    Padding="4,5,4,6"
+                    VerticalAlignment="Center"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="0"
+                    FontSize="14"
+                    Foreground="{ThemeResource ChromeTextBrush}"
+                    GotFocus="Omnibox_GotFocus"
+                    InputScope="Url"
+                    IsSpellCheckEnabled="False"
+                    AutomationProperties.Name="Address and search"
+                    KeyDown="Omnibox_KeyDown"
+                    LostFocus="Omnibox_LostFocus"
+                    TextChanged="Omnibox_TextChanged"
+                    PlaceholderForeground="{ThemeResource ChromeTextMutedBrush}"
+                    PlaceholderText="Ask Google or type a URL">
+                    <common:AppTextBox.Resources>
+                        <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                        <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
+                        <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                        <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+                        <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+
+                        <SolidColorBrush x:Key="TextControlForeground" Color="{ThemeResource ChromeTextColor}" />
+                        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="{ThemeResource ChromeTextColor}" />
+                        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="{ThemeResource ChromeTextColor}" />
+                        <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{ThemeResource ChromeTextMutedColor}" />
+                        <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="{ThemeResource ChromeTextMutedColor}" />
+                        <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="{ThemeResource ChromeTextMutedColor}" />
+                    </common:AppTextBox.Resources>
+                </common:AppTextBox>
+
+                <!-- تثبيت كتطبيق (Install as app): يظهر لصفحات الويب فقط -->
+                <Button
+                    x:Name="InstallButton"
+                    Grid.Column="2"
+                    Width="28"
+                    Height="28"
+                    CornerRadius="14"
+                    Click="Install_Click"
+                    AutomationProperties.Name="Install as app"
+                    Style="{StaticResource ChromeIconButtonStyle}"
+                    ToolTipService.ToolTip="Install as app"
+                    Visibility="Collapsed">
+                    <Grid>
+                        <materialIcons:MaterialIcon
+                            x:Name="InstallGlyph"
+                            Kind="TrayArrowDown"
+                            FontSize="19"
+                            Foreground="{ThemeResource ChromeTextBrush}"
+                            IsHitTestVisible="False" />
+                        <materialIcons:MaterialIcon
+                            x:Name="InstalledGlyph"
+                            Kind="OpenInNew"
+                            FontSize="18"
+                            Foreground="{ThemeResource ChromeAccentBrush}"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed" />
+                    </Grid>
+                </Button>
+
+                <!-- نجمة المفضلة -->
+                <Button
+                    x:Name="StarButton"
+                    Grid.Column="3"
+                    Width="28"
+                    Height="28"
+                    CornerRadius="14"
+                    Click="Star_Click"
+                    AutomationProperties.Name="Bookmark this page"
+                    Style="{StaticResource ChromeIconButtonStyle}"
+                    ToolTipService.ToolTip="Bookmark this tab (Ctrl+D)">
+                    <Grid>
+                        <materialIcons:MaterialIcon
+                            x:Name="StarOutline"
+                            Kind="StarOutline"
+                            FontSize="19"
+                            Foreground="{ThemeResource ChromeTextBrush}"
+                            IsHitTestVisible="False" />
+                        <materialIcons:MaterialIcon
+                            x:Name="StarFilled"
+                            Kind="Star"
+                            FontSize="19"
+                            Foreground="{ThemeResource ChromeAccentBrush}"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed" />
+                    </Grid>
+                </Button>
+            </Grid>
+
+            <!-- Focus ring kept invisible (thickness 0): Chrome shows no
+                 outline around the focused omnibox; the code-behind still
+                 toggles its Visibility on focus changes. -->
+            <Border
+                x:Name="FocusRing"
+                CornerRadius="17"
+                BorderThickness="0"
+                IsHitTestVisible="False"
+                Visibility="Collapsed" />
+        </Grid>
+
+        <!-- التنزيلات (يفتح popover التنزيلات في المضيف) -->
+        <Button
+            x:Name="DownloadsButton"
+            Grid.Column="4"
+            Click="Downloads_Click"
+            AutomationProperties.Name="Downloads"
+            Style="{StaticResource ChromeIconButtonStyle}"
+            ToolTipService.ToolTip="Downloads">
+            <materialIcons:MaterialIcon Kind="Download" FontSize="20" IsHitTestVisible="False" />
+        </Button>
+
+        <!-- WKeepass (يفتح المضيف قائمة إدخالات الموقع الحالي) -->
+        <Button
+            x:Name="WKeepassButton"
+            Grid.Column="5"
+            Click="WKeepass_Click"
+            AutomationProperties.Name="WKeepass"
+            Style="{StaticResource ChromeIconButtonStyle}"
+            ToolTipService.ToolTip="WKeepass passwords"
+            IsEnabled="False">
+            <materialIcons:MaterialIcon Kind="Key" FontSize="20" IsHitTestVisible="False" />
+        </Button>
+
+        <!-- اللغة / الترجمة (يفتح popover اللغة في المضيف) -->
+        <Button
+            x:Name="LanguageButton"
+            Grid.Column="6"
+            Click="Language_Click"
+            AutomationProperties.Name="Language"
+            Style="{StaticResource ChromeIconButtonStyle}"
+            ToolTipService.ToolTip="Language">
+            <materialIcons:MaterialIcon Kind="Translate" FontSize="20" IsHitTestVisible="False" />
+        </Button>
+
+        <!-- محادثة جيميناي للتبويب الحالي (يفتح المضيف لوحة Gemini) -->
+        <Button
+            x:Name="GeminiButton"
+            Grid.Column="7"
+            Click="Gemini_Click"
+            AutomationProperties.Name="Gemini chat"
+            Style="{StaticResource ChromeIconButtonStyle}"
+            ToolTipService.ToolTip="Gemini chat">
+            <Image
+                x:Name="GeminiGlyph"
+                Source="ms-appx:///Assets/AiIcons/gemini.png"
+                Width="20" Height="20"
+                Stretch="Uniform"
+                IsHitTestVisible="False" />
+        </Button>
+
+        <!-- محادثة شات جي بي تي للتبويب الحالي (يفتح المضيف لوحة ChatGPT) -->
+        <Button
+            x:Name="ChatGptButton"
+            Grid.Column="8"
+            Click="ChatGpt_Click"
+            AutomationProperties.Name="ChatGPT chat"
+            Style="{StaticResource ChromeIconButtonStyle}"
+            ToolTipService.ToolTip="ChatGPT chat">
+            <Image
+                x:Name="ChatGptGlyph"
+                Source="ms-appx:///Assets/AiIcons/chatgpt.png"
+                Width="20" Height="20"
+                Stretch="Uniform"
+                IsHitTestVisible="False" />
+        </Button>
+
+        <!-- القائمة (ثلاث نقاط عمودية): عند فتح القائمة تتحول النقاط
+             بحركة إلى شعار التطبيق، وعند إغلاقها تعود كما كانت
+             (الحركة في SetMenuOpen بالكود الخلفي). -->
+        <Button
+            x:Name="MenuButton"
+            Grid.Column="9"
+            Click="Menu_Click"
+            AutomationProperties.Name="Menu"
+            Style="{StaticResource ChromeIconButtonStyle}"
+            ToolTipService.ToolTip="Menu">
+            <Grid>
+                <materialIcons:MaterialIcon
+                    x:Name="MenuDotsGlyph"
+                    Kind="DotsVertical"
+                    FontSize="20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False" />
+                <Image
+                    x:Name="MenuLogoImage"
+                    Width="24"
+                    Height="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Stretch="Uniform"
+                    Opacity="0"
+                    IsHitTestVisible="False">
+                    <Image.Source>
+                        <SvgImageSource UriSource="ms-appx:///Assets/Browser.svg" />
+                    </Image.Source>
+                </Image>
+            </Grid>
+        </Button>
+    </Grid>
+    <!-- فاصل 1px بين شريط العنوان والصفحة بلون ChromeBorderBrush الحالي -->
+    <Border Height="1" VerticalAlignment="Bottom"
+            Background="{ThemeResource ChromeBorderBrush}"
+            IsHitTestVisible="False" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="BrowserUI.Controllers.Home.ChromeHomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:BrowserUI.Controllers.Home"
+    xmlns:common="using:BrowserUI.Common"
+    xmlns:materialIcons="using:Material.Icons.WinUI3">
+
+    <UserControl.Resources>
+
+        <!-- ===== زر دائري داخل مربع البحث: ألوان ثابتة لأن المربع أبيض في الثيمين ===== -->
+        <Style x:Key="SearchIconButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#1F1F1F" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid
+                            x:Name="RootGrid"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Overlay.Opacity" Value="0.07" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Overlay.Opacity" Value="0.14" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Border
+                                x:Name="Overlay"
+                                Background="Black"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0" />
+                            <ContentPresenter
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- زر AI Mode (حبة رمادية فاتحة) -->
+        <Style
+            x:Key="AiModeButtonStyle"
+            BasedOn="{StaticResource SearchIconButtonStyle}"
+            TargetType="Button">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="Background" Value="#F1F3F4" />
+        </Style>
+
+        <!-- ===== زر الحبوب (Chips) والاختصارات: يتبع ثيم التطبيق ===== -->
+        <Style x:Key="ChipButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Background" Value="{ThemeResource ChromeSurfaceBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource ChromeTextBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid
+                            x:Name="RootGrid"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Overlay.Opacity" Value="0.08" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Overlay.Opacity" Value="0.16" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Border
+                                x:Name="Overlay"
+                                Background="{ThemeResource ChromeTextBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0" />
+                            <ContentPresenter
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style
+            x:Key="TileButtonStyle"
+            BasedOn="{StaticResource ChipButtonStyle}"
+            TargetType="Button">
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="Padding" Value="8,10" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- زر أيقونة بريد دائم: دائري، أيقونة فقط بلا نص -->
+        <Style
+            x:Key="MailIconButtonStyle"
+            BasedOn="{StaticResource ChipButtonStyle}"
+            TargetType="Button">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- قالب بلاطة الاختصار -->
+        <DataTemplate x:Key="TileTemplate" x:DataType="local:ShortcutItem">
+            <Button
+                Width="184"
+                Height="132"
+                AutomationProperties.Name="{x:Bind Title}"
+                HorizontalAlignment="Center"
+                Click="Tile_Click"
+                PointerEntered="Tile_PointerEntered"
+                PointerExited="Tile_PointerExited"
+                Style="{StaticResource TileButtonStyle}"
+                Tag="{x:Bind}"
+                ToolTipService.ToolTip="{x:Bind Url}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                    <Grid Width="60" Height="60" HorizontalAlignment="Center">
+                        <Ellipse Fill="{ThemeResource ChromeSurfaceBrush}" />
+                        <Image
+                            Width="26"
+                            Height="26"
+                            Source="{x:Bind Icon, Mode=OneWay}"
+                            Visibility="{x:Bind ImageVisibility, Mode=OneWay}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="22"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource ChromeAccentBrush}"
+                            Text="{x:Bind Letter}"
+                            Visibility="{x:Bind LetterVisibility, Mode=OneWay}" />
+                        <materialIcons:MaterialIcon
+                            Kind="Plus"
+                            FontSize="18"
+                            Foreground="{ThemeResource ChromeTextBrush}"
+                            IsHitTestVisible="False"
+                            Visibility="{x:Bind PlusVisibility}" />
+                    </Grid>
+                    <TextBlock
+                        MaxWidth="168"
+                        FontSize="14"
+                        Foreground="{ThemeResource ChromeTextBrush}"
+                        Text="{x:Bind Title}"
+                        TextAlignment="Center"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+
+    </UserControl.Resources>
+
+    <Grid Background="{ThemeResource ChromeBgBrush}">
+        <ScrollViewer
+            x:Name="ScrollHost"
+            HorizontalScrollBarVisibility="Disabled"
+            SizeChanged="ScrollHost_SizeChanged"
+            VerticalScrollBarVisibility="Auto">
+
+            <Grid x:Name="ContentGrid" Padding="24,0,24,64">
+                <StackPanel
+                    MaxWidth="800"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center">
+
+                    <!-- ===== الشعار: صورة إن وُفّرت، وإلا نص بديل بلون الثيم ===== -->
+                    <Grid Margin="0,0,0,36" HorizontalAlignment="Center">
+                        <Image
+                            x:Name="LogoImage"
+                            Height="92"
+                            Stretch="Uniform"
+                            Visibility="Collapsed" />
+                        <TextBlock
+                            x:Name="LogoText"
+                            FontFamily="Google Sans, Product Sans, Segoe UI Variable Display, Segoe UI"
+                            FontSize="88"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource ChromeAccentBrush}"
+                            Text="Google" />
+                    </Grid>
+
+                    <!-- ===== مربع البحث ===== -->
+                    <Grid Height="56" Tapped="SearchBox_Tapped">
+                        <Border
+                            Background="White"
+                            BorderBrush="#DFE1E5"
+                            BorderThickness="1"
+                            CornerRadius="28" />
+
+                        <Grid Padding="8,0,8,0" ColumnSpacing="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button
+                                Grid.Column="0"
+                                AutomationProperties.Name="Add shortcut"
+                                Click="Plus_Click"
+                                Style="{StaticResource SearchIconButtonStyle}"
+                                ToolTipService.ToolTip="Add">
+                                <materialIcons:MaterialIcon Kind="Plus" FontSize="18" IsHitTestVisible="False" />
+                            </Button>
+
+                            <common:AppTextBox
+                                x:Name="SearchBox"
+                                AutomationProperties.Name="Ask Google"
+                                Grid.Column="1"
+                                MinHeight="0"
+                                Padding="6,0"
+                                VerticalAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                CornerRadius="0"
+                                FontSize="16"
+                                Foreground="#1F1F1F"
+                                GotFocus="SearchBox_GotFocus"
+                                IsSpellCheckEnabled="False"
+                                KeyDown="SearchBox_KeyDown"
+                                Loaded="SearchBox_Loaded"
+                                LostFocus="SearchBox_LostFocus"
+                                PlaceholderForeground="#80868B"
+                                PlaceholderText="Ask Google">
+                                <common:AppTextBox.Resources>
+                                    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                                    <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+                                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                                    <SolidColorBrush x:Key="TextControlForeground" Color="#1F1F1F" />
+                                    <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#1F1F1F" />
+                                    <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#1F1F1F" />
+                                    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#80868B" />
+                                    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#80868B" />
+                                    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#80868B" />
+                                </common:AppTextBox.Resources>
+                            </common:AppTextBox>
+
+                            <!-- ميكروفون -->
+                            <Button
+                                x:Name="MicButton"
+                                Grid.Column="2"
+                                AutomationProperties.Name="Search by voice"
+                                Click="Mic_Click"
+                                Style="{StaticResource SearchIconButtonStyle}"
+                                ToolTipService.ToolTip="Search by voice">
+                                <materialIcons:MaterialIcon Kind="Microphone" FontSize="18" IsHitTestVisible="False" />
+                            </Button>
+
+                            <!-- Lens -->
+                            <Button
+                                x:Name="LensButton"
+                                Grid.Column="3"
+                                AutomationProperties.Name="Search by image"
+                                Click="Lens_Click"
+                                Style="{StaticResource SearchIconButtonStyle}"
+                                ToolTipService.ToolTip="Search by image">
+                                <materialIcons:MaterialIcon Kind="ImageSearch" FontSize="18" IsHitTestVisible="False" />
+                            </Button>
+
+                            <!-- AI Mode -->
+                            <Button
+                                x:Name="AiModeButton"
+                                Grid.Column="4"
+                                AutomationProperties.Name="AI Mode"
+                                Margin="4,0,0,0"
+                                Click="AiMode_Click"
+                                Style="{StaticResource AiModeButtonStyle}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <materialIcons:MaterialIcon Kind="Magnify" FontSize="16" IsHitTestVisible="False" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="14"
+                                        FontWeight="SemiBold"
+                                        Text="AI Mode" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <!-- حلقة التركيز -->
+                        <Border
+                            x:Name="SearchFocusRing"
+                            BorderBrush="{ThemeResource ChromeAccentBrush}"
+                            BorderThickness="2"
+                            CornerRadius="28"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed" />
+                    </Grid>
+
+                    <!-- ===== الحبوب الثلاث ===== -->
+                    <StackPanel
+                        x:Name="ChipsPanel"
+                        Margin="0,20,0,0"
+                        HorizontalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="12">
+                        <Button
+                            AutomationProperties.Name="Create images"
+                            Click="Chip_Click"
+                            Style="{StaticResource ChipButtonStyle}"
+                            Tag="Create images">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <materialIcons:MaterialIcon Kind="ImagePlus" FontSize="16" IsHitTestVisible="False" />
+                                <TextBlock FontSize="14" Text="Create images" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="Ask about files"
+                            Click="Chip_Click"
+                            Style="{StaticResource ChipButtonStyle}"
+                            Tag="Ask about files">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <materialIcons:MaterialIcon Kind="FileDocumentOutline" FontSize="16" IsHitTestVisible="False" />
+                                <TextBlock FontSize="14" Text="Ask about files" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="Brainstorm"
+                            Click="Chip_Click"
+                            Style="{StaticResource ChipButtonStyle}"
+                            Tag="Brainstorm">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <materialIcons:MaterialIcon Kind="LightbulbOnOutline" FontSize="16" IsHitTestVisible="False" />
+                                <TextBlock FontSize="14" Text="Brainstorm" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- ===== الاختصارات ===== -->
+                    <ItemsRepeater
+                        x:Name="TilesRepeater"
+                        Margin="0,48,0,0"
+                        ItemTemplate="{StaticResource TileTemplate}">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout
+                                ItemsJustification="Center"
+                                ItemsStretch="None"
+                                MinColumnSpacing="12"
+                                MinItemHeight="140"
+                                MinItemWidth="196"
+                                MinRowSpacing="12" />
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
+
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ===== اختصارا بريد دائمان: أيقونتان فقط في أعلى الصفحة، تحت
+             أزرار الإضافات واللغة في شريط التنقّل مباشرة. خارج منطقة
+             التمرير ليبقيا ثابتين دائمًا ولا يتأثرا بالمحتوى. ===== -->
+        <StackPanel
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Margin="0,8,8,0"
+            Orientation="Horizontal"
+            Spacing="8">
+            <Button
+                AutomationProperties.Name="Gmail"
+                Click="Gmail_Click"
+                Style="{StaticResource MailIconButtonStyle}"
+                ToolTipService.ToolTip="Gmail">
+                <Image
+                    Width="24"
+                    Height="24"
+                    Source="ms-appx:///Assets/ProviderIcons/gmail.png"
+                    Stretch="Uniform"
+                    IsHitTestVisible="False" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Hotmail"
+                Click="Hotmail_Click"
+                Style="{StaticResource MailIconButtonStyle}"
+                ToolTipService.ToolTip="Hotmail">
+                <Image
+                    Width="24"
+                    Height="24"
+                    Source="ms-appx:///Assets/ProviderIcons/outlook.png"
+                    Stretch="Uniform"
+                    IsHitTestVisible="False" />
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

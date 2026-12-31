@@ -1,0 +1,51 @@
+
+
+3. مثال استخدام عملي
+
+var dialog = new DialogWindow
+{
+    Title = "Confirm Message Export",
+    IconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico"),
+    Movable = true,
+    Resizable = false,
+    ShowMinimizeButton = true,
+    ShowTrayButton = true,
+
+    // أزرار الفوتر
+    OkText = "Export",
+    CancelText = "Cancel",
+    Action1Text = "Preview",
+    Action2Text = "Reset",
+    ShowAction1Button = true,
+    ShowAction2Button = true,
+
+    // محتوى البودي
+    BodyContent = new StackPanel
+    {
+        Spacing = 10,
+        Children =
+        {
+            new TextBlock
+            {
+                Text = "Choose how you want to export this thread.",
+                Style = (Style)Application.Current.Resources["MailBodyTextStyle"]
+            },
+            new TextBox
+            {
+                PlaceholderText = "File name...",
+                Style = (Style)Application.Current.Resources["MailTextBoxStyle"]
+            }
+        }
+    }
+};
+
+dialog.SetSize(540, 320);
+
+dialog.Action1Clicked += (_, _) => { /* منطق المعاينة */ };
+dialog.Action2Clicked += (_, _) => { /* منطق إعادة الضبط */ };
+
+var result = await dialog.ShowAsync();
+if (result == DialogResult.Ok)
+{
+    // تم الضغط على OK
+}

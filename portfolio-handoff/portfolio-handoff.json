@@ -1,0 +1,31 @@
+{
+  "id": "browser-ui",
+  "name": "Browser UI",
+  "category": "Desktop & Systems",
+  "description": "A native C#/.NET 8 WinUI 3 browser for Windows with isolated per-account workspaces, internal pages for apps and site catalogs, install-as-app windows, and a two-layer encrypted vault with WKeepass login/profile autofill and live TOTP support.",
+  "details": "Browser UI is a native Windows desktop browser written in C# on .NET 8 with WinUI 3 and XAML — no web frontend stack — around a Chrome-style frame: a custom title-bar tab strip over a full-width navigation and omnibox bar, in light slate and dark Chrome-grey themes with Material icons throughout. It opens on an Accounts page; each account card opens that account's own workspace, and the sidebar logo returns to the internal Home page (a real Google tab).\n\nEverything is a page: Home, History, Bookmarks, Settings, All apps, Social media, AI apps, Back-end sites, Developer sites, Design sites, Jobs sites, My sites, Downloads, WKeepass, DevTools, Extensions, All tabs and Sidebar management open as internal app:// tabs inside the account workspace and are restored after a restart. Catalog tiles for social, AI, back-end, developer, design and job sites open as standalone app windows in the same account profile, and any web page can be installed as an account app (without duplicates) from the address bar install button, the menu, or a bookmark card, or exported as a .wbpage file that reopens in a mini app window without the main window. Extensions are scoped by the user to all profiles or to a single account profile, with the global on/off state kept in the shared database and seeded into each profile.\n\nSecurity is layered per account. Each account gets a separate WebView2 profile and its own encrypted SQLite vault: a single AES-256-GCM .dcrepo file with an optional password set at creation, holding its apps, bookmarks, history and restored session tabs, while the shared global database holds settings, the account registry, saved site permissions and the active account; a wrong-account banner warns when a site belongs to another account. Inside that vault, WKeepass adds a second encryption layer with its own mandatory master password that is never stored via DPAPI. It auto-locks after 5 minutes idle and on account switch, zeroes its DEK when the vault session closes, and autofills logins through an injected bridge in tabs and app windows: the origin is checked, plain HTTP is excluded except localhost, login capture asks for explicit save confirmation (with a never-ask list), and a password generator and last-used tracking are built in. For two-factor codes, entries can copy a live TOTP code — cleared from the clipboard after 30 seconds — or generate one, with an honest in-app warning that storing the TOTP secret next to the password weakens it as a second factor. Export and import use only an encrypted .wkeepass file; WKeepass data is excluded from JSON backups and erased on restore. Separately, the manual Autofill profile command fills name, email, phone, address and education fields from the active account profile only when the user invokes it from the menu: nothing runs on page load and passwords are never sent. DevTools inspection (native WebView2 DevTools plus cookies, storage, live headers and token checks) likewise runs only on explicit request, stays in memory, is masked in the UI and is never written to a database or log.\n\nOn top of real WebView2 tabs it adds a Chrome-style menu and a Ctrl+K command palette, omnibox suggestions from apps, bookmarks and history, site permissions, downloads with IDM-style file-info and live progress dialogs, tab reordering and background-tab suspension, and find-in-page. Storage is SQLite only via the e_sqlite3 provider, with JSON used only for backup and import exchange formats. The app ships framework-dependent for x64 Windows, requiring the Windows App Runtime 1.7 and the WebView2 runtime.",
+  "tech": [
+    "C#",
+    ".NET 8",
+    "WinUI 3",
+    "XAML",
+    "WebView2",
+    "SQLite"
+  ],
+  "image": "/projects/browser-ui.webp",
+  "imagePosition": null,
+  "url": null,
+  "galleryFolder": "Browser UI",
+  "galleryFiles": [
+    "0.webp",
+    "1.webp",
+    "2.webp",
+    "3.webp",
+    "4.webp",
+    "5.webp",
+    "6.webp",
+    "7.webp",
+    "8.webp"
+  ],
+  "notes": "الاسم الرسمي «Browser UI» مأخوذ من README.md وعنوان النافذة في MainWindow.xaml. لا يوجد رابط منشور موثّق في المشروع (Setup.exe وحزم التثبيت محلية فقط) لذلك url=null. اللقطات 0.webp إلى 5.webp حقيقية من نسخة Release الجاهزة بعد إذنك الصريح بالتشغيل، والتُقطت داخل حساب تجريبي مؤقت باسم Demo Workspace بلا بريد أو صورة شخصية ثم حُذف نهائياً من التطبيق (بقي حساب Main وحده كما كان). أُضيفت لاحقاً ثلاث صور جديدة وتُذكر الآن في galleryFiles: 6.webp لصفحة WKeepass المفتوحة مع إدخالات GitHub وsupabase.com وأزرار Copy TOTP وGenerate TOTP والتصدير/الاستيراد المشفّر، و7.webp للوحة Account info وأمر Autofill profile، و8.webp لتطبيق Gmail في نافذة تطبيق مستقلة. تنبيه خصوصية قبل النشر: صور 6-8 تُظهر بيانات حساب حقيقية رغم التمويه (بريد ظاهر في ترويسة لوحة Account info في 7.webp وصورة حساب في 8.webp) فيُرجى تأكيد التمويه أو استبدالها قبل نشرها في البورتفوليو. استُبعدت شاشتا Accounts وMy sites من الحزمة القديمة لأنهما تُظهران بريداً شخصياً وروابط localhost/راوتر. الأبعاد الحالية المقاسة: main.webp بقياس 1600×1026، والصور 0-5 بقياس 1600×900، والصور الجديدة 6-8 بقياس 1917×1017/1018 بصيغة WebP ولم تُقنّن إلى 1600×900 بعد. galleryFolder مقترح «Browser UI» ليناسب أسماء مجلدات public/apps الحالية، ويحتاج تأكيدك عند إنشاء المجلد في البورتفوليو. التصنيف Desktop & Systems لأنه تطبيق ويندوز أصيل لسطح المكتب."
+}
